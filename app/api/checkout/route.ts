@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildCatalog, deliSettings } from "@/content/deli";
+import { allowedPickupWeekdays, buildCatalog, deliSettings } from "@/content/deli";
 import { dayLabel, isValidPickup } from "@/lib/pickup";
 import { getDeli } from "@/lib/store";
 import { getStripe } from "@/lib/stripe";
@@ -31,7 +31,8 @@ export async function POST(req: Request) {
 
   if (!lines.length) return NextResponse.json({ error: "Varukorgen är tom." }, { status: 400 });
   if (!name || !phone) return NextResponse.json({ error: "Fyll i namn och telefon." }, { status: 400 });
-  if (!isValidPickup(date, time)) {
+  const weekdays = allowedPickupWeekdays(lines.map((l) => l.id));
+  if (!isValidPickup(date, time, weekdays)) {
     return NextResponse.json({ error: "Den hämtningstiden går inte längre att välja. Välj en ny tid." }, { status: 400 });
   }
 

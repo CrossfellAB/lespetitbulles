@@ -33,7 +33,7 @@ const minutes = (hhmm: string) => {
 const fmtTime = (mins: number) =>
   `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
 
-export type PickupDay = { date: string; label: string; times: string[] };
+export type PickupDay = { date: string; label: string; weekday: number; times: string[] };
 
 const weekdayNames = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
 const monthNames = ["jan", "feb", "mars", "april", "maj", "juni", "juli", "aug", "sep", "okt", "nov", "dec"];
@@ -54,8 +54,10 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
   for (let i = 0; i <= deliSettings.daysAhead; i++) {
     const day = new Date(Date.UTC(p.y, p.m - 1, p.d + i));
     const wd = day.getUTCDay();
-    const hours = deliSettings.pickupHours[wd];
     const key = toKey(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate());
+    const hours =
+      deliSettings.pickupHours[wd] ??
+      deliSettings.seasonalPickupHours.find((s) => s.weekday === wd && key >= s.from && key <= s.to);
     if (!hours || closedDates.includes(key)) continue;
 
     const first = minutes(hours.first);
@@ -65,12 +67,12 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
       const slot = day.getTime() + t * 60 * 1000;
       if (slot >= earliest) times.push(fmtTime(t));
     }
-    if (times.length) days.push({ date: key, label: dayLabel(key), times });
+    if (times.length) days.push({ date: key, label: dayLabel(key), weekday: wd, times });
   }
   return days;
 }
 
-export function isValidPickup(date: string, time: string, now: Date = new Date()) {
+export function isValidPickup(date: string, time: string, weekdays: number[] | null = null, now: Date = new Date()) {
   const day = getPickupDays(now).find((d) => d.date === date);
-  return !!day && day.times.includes(time);
+  return !!day && day.times.includes(time) && (!weekdays || weekdays.includes(day.weekday));
 }

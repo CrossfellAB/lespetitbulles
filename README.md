@@ -10,7 +10,7 @@ Allt innehåll ligger i mappen `content/`:
 | Fil | Innehåll |
 | --- | --- |
 | `content/site.ts` | Adress, telefon, e-post, Instagram, öppettider, stängda dagar, företagsnamn/org.nr |
-| `content/deli.ts` | Deli To-Go: Fredagslådan, Ostpåsen, ostar i bit, tillbehör, priser och hämtningstider |
+| `content/deli.ts` | Deli To-Go: Adventslådan, Fredagslådan, Ostpåsen, ostar i bit, tillbehör, priser och hämtningstider (även söndagar i december) |
 | `content/events.ts` | After work (fast rad) och startlistan med event. Daterade event sköter Josefin i /admin |
 | `content/products.ts` | Startlistan för Nytt på hyllan. Josefin byter nyheterna i /admin |
 | `content/meny.ts` | Menyn på /meny: veckans champagne på glas och hela menyn. PDF:en ligger i `public/meny/` |

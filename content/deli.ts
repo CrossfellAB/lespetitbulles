@@ -2,7 +2,7 @@
 // Priser i hela kronor inklusive moms. Varje variant har ett eget id som används i varukorgen och i
 // betalningen, så byt inte id på en vara som någon kan ha i en öppen beställning.
 // Ostar i bit och extra tillbehör ändrar Josefin i /admin (fliken Deli To-Go). Listorna här nedan är bara
-// startvärden som används tills något har sparats där. Fredagslådan, Ostpåsen och hämtningstiderna ändras här.
+// startvärden som används tills något har sparats där. Adventslådan, Fredagslådan, Ostpåsen och hämtningstiderna ändras här.
 
 export type DeliVariant = { id: string; label?: string; priceSek: number };
 
@@ -17,6 +17,28 @@ export type DeliItem = {
   text?: string[]; // stycken; alla utom det första fälls ihop under "Läs mer"
   contents?: string[]; // punktlista, t.ex. vad som ingår
   variants: DeliVariant[];
+  // Går bara att hämta dessa veckodagar (0 = söndag … 6 = lördag). Finns varan i korgen gäller det hela beställningen.
+  pickupWeekdays?: number[];
+};
+
+export const adventsladan: DeliItem = {
+  slug: "adventsladan",
+  name: "Adventslådan",
+  lead: "En generös låda för att fira in advent med vänner och familj!",
+  image: "/img/adventsladan.jpeg",
+  imageAlt: "Adventslådan med ostar, chark, oliver, vindruvor och marmelad",
+  text: ["Boka vår adventslåda för upphämtning lördag eller söndag. Lådan innehåller fyra olika ostar, chark, kex, marmelad, oliver och frukt:"],
+  contents: [
+    "100 g Gammel Knas",
+    "200 g Brie",
+    "100 g lagrad Gouda",
+    "100 g Thise Fullmåneost",
+    "100 g fänkålssalami",
+    "100 g serranoskinka",
+    "Kex, marmelad, oliver och frukt",
+  ],
+  variants: [{ id: "adventsladan", priceSek: 450 }],
+  pickupWeekdays: [6, 0],
 };
 
 export const fredagsladan: DeliItem = {
@@ -139,6 +161,10 @@ export const deliSettings = {
     5: { first: "11:00", last: "18:00" },
     6: { first: "11:00", last: "16:00" },
   } as Record<number, { first: string; last: string }>,
+  // Extra hämtningsdagar under en period, t.ex. söndagar i december. Datum ÅÅÅÅ-MM-DD, båda inräknade.
+  seasonalPickupHours: [
+    { from: "2026-12-01", to: "2026-12-31", weekday: 0, first: "13:00", last: "16:00" },
+  ] as { from: string; to: string; weekday: number; first: string; last: string }[],
   leadTimeHours: 1,
   slotMinutes: 30,
   daysAhead: 14,
@@ -147,16 +173,30 @@ export const deliSettings = {
 export const pickupHoursText = [
   { days: "Onsdag–fredag", hours: "11–18" },
   { days: "Lördag", hours: "11–16" },
+  { days: "Söndagar i december", hours: "13–16" },
 ];
+
+// Lådorna överst på Deli To-Go, i den ordning de visas.
+export const featuredItems: DeliItem[] = [adventsladan, fredagsladan, ostpasen];
+
+// Veckodagar som hela beställningen måste hämtas på, utifrån det som ligger i korgen. null = inga begränsningar.
+export function allowedPickupWeekdays(variantIds: string[]): number[] | null {
+  let allowed: number[] | null = null;
+  for (const item of featuredItems) {
+    if (!item.pickupWeekdays || !item.variants.some((v) => variantIds.includes(v.id))) continue;
+    allowed = allowed ? allowed.filter((d) => item.pickupWeekdays!.includes(d)) : [...item.pickupWeekdays];
+  }
+  return allowed;
+}
 
 // id → namn som det står på kvittot, och pris. Ostarna och tillbehören kommer från det som är sparat i admin.
 export function buildCatalog(items: DeliItem[]): Record<string, { name: string; priceSek: number }> {
   return Object.fromEntries(
-    [fredagsladan, ostpasen, ...items].flatMap((item) =>
+    [...featuredItems, ...items].flatMap((item) =>
       item.variants.map((v) => [v.id, { name: v.label ? `${item.name}, ${v.label}` : item.name, priceSek: v.priceSek }]),
     ),
   );
 }
 
 // Varu-id som aldrig får användas av ostar eller tillbehör.
-export const fixedVariantIds = [fredagsladan, ostpasen].flatMap((i) => i.variants.map((v) => v.id));
+export const fixedVariantIds = featuredItems.flatMap((i) => i.variants.map((v) => v.id));

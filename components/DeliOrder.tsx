@@ -18,11 +18,33 @@ type Props = {
 type Cart = Record<string, number>;
 const STORAGE_KEY = "lpb-deli-cart";
 
-export default function DeliOrder({ featured, cheeses, extras, days, maxPerLine, cancelled }: Props) {
+export default function DeliOrder({ featured, cheeses, extras, days: allDays, maxPerLine, cancelled }: Props) {
   const [cart, setCart] = useState<Cart>({});
+  // Vissa lådor (t.ex. Adventslådan) hämtas bara vissa veckodagar. Då gäller det hela beställningen.
+  const restriction = useMemo(() => {
+    let weekdays: number[] | null = null;
+    const names: string[] = [];
+    for (const item of featured) {
+      if (!item.pickupWeekdays || !item.variants.some((v) => (cart[v.id] ?? 0) > 0)) continue;
+      weekdays = weekdays ? weekdays.filter((d) => item.pickupWeekdays!.includes(d)) : [...item.pickupWeekdays];
+      names.push(item.name);
+    }
+    return weekdays ? { weekdays, names } : null;
+  }, [featured, cart]);
+  const days = useMemo(
+    () => (restriction ? allDays.filter((d) => restriction.weekdays.includes(d.weekday)) : allDays),
+    [allDays, restriction],
+  );
   const [date, setDate] = useState(days[0]?.date ?? "");
   const times = useMemo(() => days.find((d) => d.date === date)?.times ?? [], [days, date]);
   const [time, setTime] = useState(days[0]?.times[0] ?? "");
+  // Om vald dag inte längre går att välja (t.ex. när en Adventslåda läggs i korgen), hoppa till första möjliga dag.
+  useEffect(() => {
+    if (!days.some((d) => d.date === date)) {
+      setDate(days[0]?.date ?? "");
+      setTime(days[0]?.times[0] ?? "");
+    }
+  }, [days, date]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -208,6 +230,11 @@ export default function DeliOrder({ featured, cheeses, extras, days, maxPerLine,
         )}
         {days.length ? (
           <form className="form" onSubmit={onSubmit}>
+            {restriction && (
+              <p className="small" style={{ margin: 0 }}>
+                {restriction.names.join(" och ")} hämtas {restriction.weekdays.map((d) => ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"][d]).join(" eller ")}, så hela beställningen hämtas då.
+              </p>
+            )}
             <div className="form-row">
               <div className="field">
                 <label htmlFor="date">Hämtningsdag</label>
@@ -250,7 +277,11 @@ export default function DeliOrder({ featured, cheeses, extras, days, maxPerLine,
             </p>
           </form>
         ) : (
-          <div className="alert alert-err">Det finns inga lediga hämtningstider de närmaste dagarna. Ring oss gärna.</div>
+          <div className="alert alert-err">
+            {restriction
+              ? `Det finns inga lediga hämtningstider för ${restriction.names.join(" och ")} de närmaste dagarna. Ring oss gärna.`
+              : "Det finns inga lediga hämtningstider de närmaste dagarna. Ring oss gärna."}
+          </div>
         )}
       </aside>
 

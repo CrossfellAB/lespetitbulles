@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import DeliOrder from "@/components/DeliOrder";
-import { deliSettings, fredagsladan, ostpasen, pickupHoursText } from "@/content/deli";
+import { adventsladan, deliSettings, featuredItems, fredagsladan, pickupHoursText } from "@/content/deli";
 import { site } from "@/content/site";
 import { getPickupDays } from "@/lib/pickup";
 import { getDeli } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Deli To-Go",
-  description: `Fredagslådan ${fredagsladan.variants[0].priceSek} kr, Ostpåsen, ostar i bit och tillbehör. Beställ och betala här, hämta i Lindens Galleria, Norrköping.`,
+  description: `Adventslådan ${adventsladan.variants[0].priceSek} kr, Fredagslådan ${fredagsladan.variants[0].priceSek} kr, Ostpåsen, ostar i bit och tillbehör. Beställ och betala här, hämta i Lindens Galleria, Norrköping.`,
 };
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ export default async function DeliToGo({ searchParams }: { searchParams: Promise
       <section className="section-tight">
         <div className="wrap" style={{ maxWidth: 1180 }}>
           <DeliOrder
-            featured={[fredagsladan, ostpasen]}
+            featured={featuredItems}
             cheeses={cheeses}
             extras={extras}
             days={days}
