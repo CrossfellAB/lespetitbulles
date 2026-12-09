@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { DeliItem, DeliVariant } from "@/content/deli";
+import { pickupDayAllowed, restrictingItems, type DeliItem, type DeliVariant } from "@/content/deli";
 import type { PickupDay } from "@/lib/pickup";
 
 type Props = {
@@ -20,19 +20,30 @@ const STORAGE_KEY = "lpb-deli-cart";
 
 export default function DeliOrder({ featured, cheeses, extras, days: allDays, maxPerLine, cancelled }: Props) {
   const [cart, setCart] = useState<Cart>({});
-  // Vissa lådor (t.ex. Adventslådan) hämtas bara vissa veckodagar. Då gäller det hela beställningen.
+  // Vissa lådor (t.ex. Adventslådan) hämtas bara vissa dagar. Då gäller det hela beställningen.
   const restriction = useMemo(() => {
-    let weekdays: number[] | null = null;
-    const names: string[] = [];
-    for (const item of featured) {
-      if (!item.pickupWeekdays || !item.variants.some((v) => (cart[v.id] ?? 0) > 0)) continue;
-      weekdays = weekdays ? weekdays.filter((d) => item.pickupWeekdays!.includes(d)) : [...item.pickupWeekdays];
-      names.push(item.name);
+    const items = restrictingItems(Object.keys(cart).filter((id) => (cart[id] ?? 0) > 0), featured);
+    if (!items.length) return null;
+    const weekdayNames = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
+    const monthNames = ["jan", "feb", "mars", "april", "maj", "juni", "juli", "aug", "sep", "okt", "nov", "dec"];
+    const weekdays = items.reduce<number[] | null>(
+      (acc, i) => (i.pickupWeekdays ? (acc ? acc.filter((d) => i.pickupWeekdays!.includes(d)) : [...i.pickupWeekdays]) : acc),
+      null,
+    );
+    // Extra dagar som visas i texten: bara de som finns i listan att välja och inte redan täcks av veckodagarna.
+    const extraDays = allDays.filter(
+      (d) => pickupDayAllowed(d, items) && !(weekdays ?? []).includes(d.weekday) && items.some((i) => i.extraPickupDates?.some((e) => e.date === d.date)),
+    );
+    const parts = (weekdays ?? []).map((d) => weekdayNames[d]);
+    if (extraDays.length) {
+      const nums = extraDays.map((d) => String(Number(d.date.slice(8))));
+      const dates = nums.length > 1 ? `${nums.slice(0, -1).join(", ")} och ${nums[nums.length - 1]}` : nums[0];
+      parts.push(`den ${dates} ${monthNames[Number(extraDays[extraDays.length - 1].date.slice(5, 7)) - 1]}`);
     }
-    return weekdays ? { weekdays, names } : null;
-  }, [featured, cart]);
+    return { items, names: items.map((i) => i.name), text: parts.join(" eller ") };
+  }, [featured, cart, allDays]);
   const days = useMemo(
-    () => (restriction ? allDays.filter((d) => restriction.weekdays.includes(d.weekday)) : allDays),
+    () => allDays.filter((d) => pickupDayAllowed(d, restriction?.items ?? [])),
     [allDays, restriction],
   );
   const [date, setDate] = useState(days[0]?.date ?? "");
@@ -232,7 +243,7 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
           <form className="form" onSubmit={onSubmit}>
             {restriction && (
               <p className="small" style={{ margin: 0 }}>
-                {restriction.names.join(" och ")} hämtas {restriction.weekdays.map((d) => ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"][d]).join(" eller ")}, så hela beställningen hämtas då.
+                {restriction.names.join(" och ")} hämtas {restriction.text}, så hela beställningen hämtas då.
               </p>
             )}
             <div className="form-row">

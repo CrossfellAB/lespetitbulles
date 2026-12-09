@@ -19,6 +19,9 @@ export type DeliItem = {
   variants: DeliVariant[];
   // Går bara att hämta dessa veckodagar (0 = söndag … 6 = lördag). Finns varan i korgen gäller det hela beställningen.
   pickupWeekdays?: number[];
+  // Extra hämtningsdagar för just den här varan (ÅÅÅÅ-MM-DD), utöver veckodagarna ovan. Gäller även dagar då butiken
+  // annars har stängt: då används tiderna här, och dagen går bara att välja när varan ligger i korgen.
+  extraPickupDates?: { date: string; first: string; last: string }[];
 };
 
 export const adventsladan: DeliItem = {
@@ -27,7 +30,7 @@ export const adventsladan: DeliItem = {
   lead: "En generös låda för att fira in advent med vänner och familj!",
   image: "/img/adventsladan.jpeg",
   imageAlt: "Adventslådan med ostar, chark, oliver, vindruvor och marmelad",
-  text: ["Boka vår adventslåda för upphämtning lördag eller söndag. Lådan innehåller fyra olika ostar, chark, kex, marmelad, oliver och frukt:"],
+  text: ["Boka vår adventslåda för upphämtning lördag eller söndag, eller 21–23 december. Lådan innehåller fyra olika ostar, chark, kex, marmelad, oliver och frukt:"],
   contents: [
     "100 g Gammel Knas",
     "200 g Brie",
@@ -39,6 +42,11 @@ export const adventsladan: DeliItem = {
   ],
   variants: [{ id: "adventsladan", priceSek: 450 }],
   pickupWeekdays: [6, 0],
+  extraPickupDates: [
+    { date: "2026-12-21", first: "11:00", last: "18:00" },
+    { date: "2026-12-22", first: "11:00", last: "18:00" },
+    { date: "2026-12-23", first: "11:00", last: "18:00" },
+  ],
 };
 
 export const fredagsladan: DeliItem = {
@@ -179,14 +187,18 @@ export const pickupHoursText = [
 // Lådorna överst på Deli To-Go, i den ordning de visas.
 export const featuredItems: DeliItem[] = [adventsladan, fredagsladan, ostpasen];
 
-// Veckodagar som hela beställningen måste hämtas på, utifrån det som ligger i korgen. null = inga begränsningar.
-export function allowedPickupWeekdays(variantIds: string[]): number[] | null {
-  let allowed: number[] | null = null;
-  for (const item of featuredItems) {
-    if (!item.pickupWeekdays || !item.variants.some((v) => variantIds.includes(v.id))) continue;
-    allowed = allowed ? allowed.filter((d) => item.pickupWeekdays!.includes(d)) : [...item.pickupWeekdays];
-  }
-  return allowed;
+// Lådor i korgen som begränsar när hela beställningen kan hämtas.
+export function restrictingItems(variantIds: string[], items: DeliItem[] = featuredItems): DeliItem[] {
+  return items.filter(
+    (item) => (item.pickupWeekdays || item.extraPickupDates) && item.variants.some((v) => variantIds.includes(v.id)),
+  );
+}
+
+// Går dagen att välja med de här lådorna i korgen? itemOnly = dagen finns bara tack vara en lådas extra hämtningsdagar.
+export function pickupDayAllowed(day: { date: string; weekday: number; itemOnly?: boolean }, items: DeliItem[]) {
+  const hasExtra = (item: DeliItem) => !!item.extraPickupDates?.some((d) => d.date === day.date);
+  if (day.itemOnly && !items.some(hasExtra)) return false;
+  return items.every((item) => !item.pickupWeekdays || item.pickupWeekdays.includes(day.weekday) || hasExtra(item));
 }
 
 // id → namn som det står på kvittot, och pris. Ostarna och tillbehören kommer från det som är sparat i admin.
