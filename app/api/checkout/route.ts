@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildCatalog, restrictingItems, deliSettings } from "@/content/deli";
-import { dayLabel, isValidPickup } from "@/lib/pickup";
+import { closedVariantIds, dayLabel, isValidPickup } from "@/lib/pickup";
 import { getDeli } from "@/lib/store";
 import { getStripe } from "@/lib/stripe";
 import { siteUrl } from "@/lib/url";
@@ -27,6 +27,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Något i varukorgen stämmer inte. Ladda om sidan och försök igen." }, { status: 400 });
     }
     if (quantity > 0) lines.push({ id, ...item, quantity });
+  }
+
+  const closed = closedVariantIds();
+  const late = lines.find((l) => closed.includes(l.id));
+  if (late) {
+    return NextResponse.json({ error: `${late.name} går inte längre att beställa. Ta bort den ur varukorgen och försök igen.` }, { status: 400 });
   }
 
   if (!lines.length) return NextResponse.json({ error: "Varukorgen är tom." }, { status: 400 });

@@ -12,13 +12,14 @@ type Props = {
   extras: DeliItem[];
   days: PickupDay[];
   maxPerLine: number;
+  closedIds?: string[]; // varor vars beställningstid har gått ut
   cancelled?: boolean;
 };
 
 type Cart = Record<string, number>;
 const STORAGE_KEY = "lpb-deli-cart";
 
-export default function DeliOrder({ featured, cheeses, extras, days: allDays, maxPerLine, cancelled }: Props) {
+export default function DeliOrder({ featured, cheeses, extras, days: allDays, maxPerLine, closedIds = [], cancelled }: Props) {
   const [cart, setCart] = useState<Cart>({});
   // Vissa lådor (t.ex. Adventslådan) hämtas bara vissa dagar. Då gäller det hela beställningen.
   const restriction = useMemo(() => {
@@ -63,7 +64,10 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "{}");
-      if (saved && typeof saved === "object") setCart(saved);
+      if (saved && typeof saved === "object") {
+        for (const id of closedIds) delete saved[id];
+        setCart(saved);
+      }
     } catch {}
   }, []);
   useEffect(() => {
@@ -88,6 +92,7 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
     setCart((c) => ({ ...c, [id]: Math.max(0, Math.min(maxPerLine, q)) }));
 
   const stepper = (v: DeliVariant, name: string) => {
+    if (closedIds.includes(v.id)) return <span className="small">Beställningen är stängd</span>;
     const q = cart[v.id] ?? 0;
     if (!q) {
       return (
@@ -172,12 +177,13 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
         {featured.map((item) => (
           <article className="deli-feature" id={item.slug} key={item.slug}>
             {item.image && (
-              <Image src={item.image} alt={item.imageAlt ?? ""} width={600} height={600} sizes="(max-width: 700px) 100vw, 280px" />
+              <Image src={item.image} alt={item.imageAlt ?? ""} width={600} height={600} sizes="(max-width: 700px) 100vw, 280px" style={item.imagePosition ? { objectPosition: item.imagePosition } : undefined} />
             )}
             <div className="deli-feature-body">
               <h2 className="h-l">{item.name}</h2>
               {item.lead && <p className="deli-lead">{item.lead}</p>}
               {body(item)}
+              {item.imageNote && <p className="small image-note">{item.imageNote}</p>}
               {variantRows(item)}
             </div>
           </article>
@@ -289,7 +295,9 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
           </form>
         ) : (
           <div className="alert alert-err">
-            {restriction
+            {restriction && restriction.items.length > 1
+              ? `${restriction.names.join(" och ")} kan inte hämtas samma dag. Beställ dem var för sig.`
+              : restriction
               ? `Det finns inga lediga hämtningstider för ${restriction.names.join(" och ")} de närmaste dagarna. Ring oss gärna.`
               : "Det finns inga lediga hämtningstider de närmaste dagarna. Ring oss gärna."}
           </div>

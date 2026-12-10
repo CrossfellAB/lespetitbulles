@@ -14,6 +14,8 @@ export type DeliItem = {
   image?: string;
   imageAlt?: string;
   imageContain?: boolean; // visa hela bilden (för produktbilder på vit bakgrund)
+  imagePosition?: string; // vilken del av bilden som syns när den beskärs, t.ex. "62% center"
+  imageNote?: string; // liten text under beskrivningen, t.ex. att bilden är en illustration
   text?: string[]; // stycken; alla utom det första fälls ihop under "Läs mer"
   contents?: string[]; // punktlista, t.ex. vad som ingår
   variants: DeliVariant[];
@@ -22,6 +24,10 @@ export type DeliItem = {
   // Extra hämtningsdagar för just den här varan (ÅÅÅÅ-MM-DD), utöver veckodagarna ovan. Gäller även dagar då butiken
   // annars har stängt: då används tiderna här, och dagen går bara att välja när varan ligger i korgen.
   extraPickupDates?: { date: string; first: string; last: string }[];
+  // Sista dag varan kan hämtas (ÅÅÅÅ-MM-DD). Senare dagar går inte att välja när varan ligger i korgen.
+  lastPickupDate?: string;
+  // Varan går att beställa till och med denna tid, svensk tid (ÅÅÅÅ-MM-DDTHH:MM). Därefter visas den som stängd.
+  orderUntil?: string;
 };
 
 export const adventsladan: DeliItem = {
@@ -30,7 +36,7 @@ export const adventsladan: DeliItem = {
   lead: "En generös låda för att fira in advent med vänner och familj!",
   image: "/img/adventsladan.jpeg",
   imageAlt: "Adventslådan med ostar, chark, oliver, vindruvor och marmelad",
-  text: ["Boka vår adventslåda för upphämtning lördag eller söndag, eller 21–23 december. Lådan innehåller fyra olika ostar, chark, kex, marmelad, oliver och frukt:"],
+  text: ["Boka vår adventslåda för upphämtning lördag eller söndag, eller 21–22 december. Sista hämtning är tisdag 22 december kl. 18. Lådan innehåller fyra olika ostar, chark, kex, marmelad, oliver och frukt:"],
   contents: [
     "100 g Gammel Knas",
     "200 g Brie",
@@ -40,13 +46,44 @@ export const adventsladan: DeliItem = {
     "100 g serranoskinka",
     "Kex, marmelad, oliver och frukt",
   ],
-  variants: [{ id: "adventsladan", priceSek: 450 }],
+  variants: [{ id: "adventsladan", priceSek: 548 }],
   pickupWeekdays: [6, 0],
   extraPickupDates: [
     { date: "2026-12-21", first: "11:00", last: "18:00" },
     { date: "2026-12-22", first: "11:00", last: "18:00" },
-    { date: "2026-12-23", first: "11:00", last: "18:00" },
   ],
+  lastPickupDate: "2026-12-22",
+  // Sista hämtning 22 dec kl. 18, och vi packar på en timme.
+  orderUntil: "2026-12-22T17:00",
+};
+
+export const uppesittarladan: DeliItem = {
+  slug: "uppesittarladan",
+  name: "Uppesittarlådan",
+  lead: "Här finns något för alla (4–6 personer).",
+  image: "/img/uppesittarladan.jpg",
+  imageAlt: "Illustration: tomten äter ost och chark från en stor bricka framför tv:n",
+  imagePosition: "62% center",
+  imageNote: "Bilden är en illustration och föreställer inte den riktiga uppesittarlådan.",
+  text: [
+    "En generös låda som räcker hela uppesittarkvällen. Beställ senast 22 december kl. 20 och hämta den hos oss den 23 december, senast kl. 18. Lådan innehåller:",
+  ],
+  contents: [
+    "100 g grönmögelost",
+    "200 g Brie",
+    "100 g lagrad cheddar",
+    "100 g Thise julost",
+    "100 g fänkålssalami",
+    "100 g serranoskinka",
+    "Kex, marconamandlar, pepparkakor, marmelad, oliver och frukt",
+    "Julnötter & julgodis",
+  ],
+  variants: [{ id: "uppesittarladan", priceSek: 698 }],
+  // Hämtas bara den 23 december (en onsdag, så butikens vanliga tider 11–18 gäller).
+  pickupWeekdays: [],
+  extraPickupDates: [{ date: "2026-12-23", first: "11:00", last: "18:00" }],
+  lastPickupDate: "2026-12-23",
+  orderUntil: "2026-12-22T20:00",
 };
 
 export const fredagsladan: DeliItem = {
@@ -185,12 +222,12 @@ export const pickupHoursText = [
 ];
 
 // Lådorna överst på Deli To-Go, i den ordning de visas.
-export const featuredItems: DeliItem[] = [adventsladan, fredagsladan, ostpasen];
+export const featuredItems: DeliItem[] = [adventsladan, uppesittarladan, fredagsladan, ostpasen];
 
 // Lådor i korgen som begränsar när hela beställningen kan hämtas.
 export function restrictingItems(variantIds: string[], items: DeliItem[] = featuredItems): DeliItem[] {
   return items.filter(
-    (item) => (item.pickupWeekdays || item.extraPickupDates) && item.variants.some((v) => variantIds.includes(v.id)),
+    (item) => (item.pickupWeekdays || item.extraPickupDates || item.lastPickupDate) && item.variants.some((v) => variantIds.includes(v.id)),
   );
 }
 
@@ -198,7 +235,11 @@ export function restrictingItems(variantIds: string[], items: DeliItem[] = featu
 export function pickupDayAllowed(day: { date: string; weekday: number; itemOnly?: boolean }, items: DeliItem[]) {
   const hasExtra = (item: DeliItem) => !!item.extraPickupDates?.some((d) => d.date === day.date);
   if (day.itemOnly && !items.some(hasExtra)) return false;
-  return items.every((item) => !item.pickupWeekdays || item.pickupWeekdays.includes(day.weekday) || hasExtra(item));
+  return items.every(
+    (item) =>
+      (!item.lastPickupDate || day.date <= item.lastPickupDate) &&
+      (!item.pickupWeekdays || item.pickupWeekdays.includes(day.weekday) || hasExtra(item)),
+  );
 }
 
 // id → namn som det står på kvittot, och pris. Ostarna och tillbehören kommer från det som är sparat i admin.

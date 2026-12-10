@@ -167,6 +167,7 @@ h1 em, h2 em { color: var(--clay); }
 .deli-lead { margin: 4px 0 10px; font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--clay); }
 .deli-feature-body p, .cheese-body p { margin: 0 0 10px; font-size: 16px; }
 .contents-list { margin: 0 0 10px; padding-left: 20px; font-size: 16px; columns: 2; column-gap: 24px; }
+.image-note { font-style: italic; margin-top: 4px !important; font-size: 13px !important; }
 .read-more summary { cursor: pointer; color: var(--wine); font-weight: 500; font-size: 15px; margin-bottom: 8px; }
 .variant-rows { border-top: 2px dashed var(--line); margin-top: 14px; padding-top: 8px; }
 .variant-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
