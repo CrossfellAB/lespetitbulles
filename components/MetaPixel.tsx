@@ -31,8 +31,8 @@ export default function MetaPixel() {
   return (
     <div className="cookie-banner" role="dialog" aria-label="Kakor">
       <p>
-        Vi vill använda kakor från Meta för att se vilka av våra annonser på Facebook och Instagram som leder till besök och
-        beställningar. Godkänner du det? <Link href="/villkor#kakor">Läs mer</Link>
+        Vi använder kakor för att vår webbplats skall fungera så bra som möjligt samt för statistik och personanpassad
+        annonsering. <Link href="/villkor#kakor">Läs mer</Link>
       </p>
       <div className="cookie-actions">
         <button type="button" className="btn btn-small btn-line" onClick={() => setConsent("no")}>Bara nödvändiga</button>
