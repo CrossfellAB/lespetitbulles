@@ -77,6 +77,15 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
   return days;
 }
 
+// Varor vars beställningstid (orderUntil) har gått ut. De visas som stängda och går inte att betala.
+export function closedVariantIds(now: Date = new Date()): string[] {
+  const p = stockholmParts(now);
+  const nowKey = `${toKey(p.y, p.m, p.d)}T${String(p.hh).padStart(2, "0")}:${String(p.mm).padStart(2, "0")}`;
+  return featuredItems
+    .filter((item) => item.orderUntil && nowKey >= item.orderUntil)
+    .flatMap((item) => item.variants.map((v) => v.id));
+}
+
 // items = lådorna i korgen som begränsar hämtningen (restrictingItems i content/deli.ts).
 export function isValidPickup(date: string, time: string, items: DeliItem[] = [], now: Date = new Date()) {
   const day = getPickupDays(now).find((d) => d.date === date);
