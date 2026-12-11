@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { StoredDeli, StoredEvent, StoredMenu, StoredProduct } from "@/lib/store";
 import DeliAdmin from "./DeliAdmin";
 import EventsAdmin from "./EventsAdmin";
+import KundlistaAdmin from "./KundlistaAdmin";
 import MenuAdmin from "./MenuAdmin";
 import ProductsAdmin from "./ProductsAdmin";
 import type { UploadMode } from "./files";
@@ -13,6 +14,7 @@ const tabs = [
   { key: "products", label: "Nytt på hyllan" },
   { key: "menu", label: "Menyn" },
   { key: "deli", label: "Deli To-Go" },
+  { key: "kunder", label: "Kundlistan & VIP" },
 ] as const;
 
 type Props = { events: StoredEvent[]; products: StoredProduct[]; menu: StoredMenu; deli: StoredDeli; slots: number; mode: UploadMode; today: string };
@@ -49,6 +51,7 @@ export default function AdminApp(props: Props) {
       <div hidden={tab !== "products"}><ProductsAdmin initial={props.products} slots={props.slots} mode={props.mode} /></div>
       <div hidden={tab !== "menu"}><MenuAdmin initial={props.menu} mode={props.mode} /></div>
       <div hidden={tab !== "deli"}><DeliAdmin initial={props.deli} mode={props.mode} /></div>
+      {tab === "kunder" && <KundlistaAdmin />}
     </div>
   );
 }

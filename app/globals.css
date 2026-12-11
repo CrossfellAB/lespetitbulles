@@ -532,3 +532,29 @@ a.event:hover { background: var(--chalk); color: var(--ink); }
 .cookie-banner p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
 .cookie-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 .link-button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Nyhetsbrev */
+.footer-news { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; padding-top: 56px; padding-bottom: 8px; }
+.footer-news > div:first-child { flex: 1 1 280px; }
+.footer-news h3 { font: 600 12px/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--apricot); margin-bottom: 10px; }
+.footer-news p { margin: 0; }
+.footer-news .nb-form { flex: 1 1 440px; max-width: 560px; }
+.nb-row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.nb-row .field { flex: 1 1 220px; }
+.nb-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--muted); cursor: pointer; }
+.nb-consent input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--wine); }
+.nb-dark .field label, .nb-dark .nb-consent { color: #c9b9a2; }
+.nb-dark .nb-consent a { color: var(--apricot); }
+.nb-dark .btn-wine { background: var(--clay); }
+.nb-dark .btn-wine:hover { background: var(--clay-deep); }
+.hej .h-l { font-size: clamp(30px, 7vw, 48px); }
+.hej .field input { font-size: 18px; }
+
+/* Kundlistan i admin */
+.adm-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.adm-stat { background: var(--chalk); border-radius: 14px; padding: 12px 18px; min-width: 130px; }
+.adm-stat b { display: block; font: 500 28px/1.1 var(--serif); color: var(--plum); }
+.adm-stat span { font-size: 13px; color: var(--muted); }
+.adm-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.adm-filter input, .adm-filter select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: 15px var(--sans); background: var(--chalk); }
+.adm-row.sub { grid-template-columns: 1fr auto; }
