@@ -9,6 +9,7 @@ type Res = { subscribers: Row[]; message?: string };
 
 const SOURCE_LABEL: Record<string, string> = {
   sidfot: "Hemsidan",
+  band: "Hemsidan",
   nyhetsbrev: "Hemsidan",
   butik: "QR i butiken",
   ipad: "iPad i butiken",

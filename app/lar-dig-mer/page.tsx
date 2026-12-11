@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import NewsletterBand from "@/components/NewsletterBand";
 import { chapters } from "@/content/kurs";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function Kurs() {
       <section className="wrap">
         <Image className="page-photo" src="/img/vineyard.jpg" alt="Vinodlingar på kritjord i Champagne" width={1600} height={900} priority sizes="100vw" />
       </section>
+      <NewsletterBand title="Mer att lära, direkt i inkorgen." text="Tips om ost, chark och champagne från Josefin, nyheter i deli-disken och inbjudningar till provningar där du får smaka själv." />
       <section className="section">
         <div className="wrap" style={{ maxWidth: 1180 }}>
           <div className="course-grid">

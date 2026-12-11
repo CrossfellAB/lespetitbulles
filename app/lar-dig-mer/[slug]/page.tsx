@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import NewsletterBand from "@/components/NewsletterBand";
 import { chapters, getChapter, pairingColumns, pairingRows } from "@/content/kurs";
 
 export function generateStaticParams() {
@@ -96,6 +97,7 @@ export default async function Chapter({ params }: { params: Promise<{ slug: stri
             : (<Link href="/event" style={{ textAlign: "right" }}><small>Prova på riktigt →</small>Kommande provningar</Link>)}
         </nav>
       </div>
+      <NewsletterBand title="Mer att lära, direkt i inkorgen." text="Tips om ost, chark och champagne från Josefin, nyheter i deli-disken och inbjudningar till provningar där du får smaka själv." />
     </article>
   );
 }

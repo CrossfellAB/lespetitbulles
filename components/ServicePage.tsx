@@ -3,6 +3,7 @@ import Link from "next/link";
 import InquiryForm from "@/components/InquiryForm";
 import JulBand from "@/components/JulBand";
 import { getService, type Service } from "@/content/services";
+import NewsletterBand from "@/components/NewsletterBand";
 import { site } from "@/content/site";
 
 const formType: Record<Service["slug"], string> = {
@@ -48,6 +49,7 @@ export default function ServicePage({ slug }: { slug: Service["slug"] }) {
           </div>
         </div>
       </section>
+      <NewsletterBand />
     </>
   );
 }

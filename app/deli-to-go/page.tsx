@@ -3,6 +3,7 @@ import DeliOrder from "@/components/DeliOrder";
 import { adventsladan, deliSettings, featuredItems, fredagsladan, pickupHoursText } from "@/content/deli";
 import { site } from "@/content/site";
 import { closedVariantIds, getPickupDays } from "@/lib/pickup";
+import NewsletterBand from "@/components/NewsletterBand";
 import { getDeli } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default async function DeliToGo({ searchParams }: { searchParams: Promise
           />
         </div>
       </section>
+      <NewsletterBand />
     </>
   );
 }
