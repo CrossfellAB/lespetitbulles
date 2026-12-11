@@ -97,7 +97,7 @@ export default function KundlistaAdmin() {
       <div className="adm-head">
         <div>
           <h2 className="h-m">Kundlistan</h2>
-          <p className="small">Alla som anmält sig till nyhetsbrevet på hemsidan eller i butiken, och alla du bjudit in till VIP-klubben. Ingen får utskick förrän de själva klickat ja i ett mejl.</p>
+          <p className="small">Alla som anmält sig till nyhetsbrevet på hemsidan eller i butiken, och alla du bjudit in till VIP-klubben. De som anmäler sig själva via hemsidan eller QR-koden är med direkt. De du lägger till här får först ett mejl och är med när de själva klickat ja.</p>
         </div>
         <a className="btn btn-line btn-small" href="/api/admin/kundlista?format=csv">Ladda ner lista (CSV)</a>
       </div>

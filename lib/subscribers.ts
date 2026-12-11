@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { BlobNotFoundError, BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { BlobNotFoundError, del, get, list, put } from "@vercel/blob";
 import { site } from "@/content/site";
 import { sendMail } from "@/lib/mail";
 import { siteUrl } from "@/lib/url";
@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/url";
 // Kundlistan: nyhetsbrevet och VIP-klubben.
 // Listan innehåller e-postadresser och får därför aldrig ligga i den publika Blob-lagringen.
 // På Vercel sparas den i en egen, privat Blob-lagring (KUNDLISTA_READ_WRITE_TOKEN).
-// Lokalt, utan nyckel, i .data/subscribers.json så att allt går att testa.
+// Lokalt, utan nyckel, i .data/subs/ så att allt går att testa.
 
 export type Status = "pending" | "active" | "unsubscribed";
 export type Vip = "none" | "invited" | "member";
@@ -45,9 +45,13 @@ export const NEWS_CONSENT =
 export const VIP_CONSENT =
   "Jag vill vara med i Les Petit Bulles VIP-klubb och få inbjudningar och erbjudanden på provningar, delikatesser och rabatter via e-post. Jag har fyllt 25 år.";
 
-const FILE = "private/subscribers.json";
-const localFile = path.join(process.cwd(), ".data", "subscribers.json");
+// Varje kund sparas som en egen fil (private/subs/<nyckel>.json). En gemensam listfil fungerade inte:
+// Blob-lagringen kan ge en äldre version av en fil som just skrivits över, och då vägrade den spara.
+const LEGACY = "private/subscribers.json";
+const PREFIX = "private/subs/";
+const localDir = path.join(process.cwd(), ".data", "subs");
 const token = () => process.env.KUNDLISTA_READ_WRITE_TOKEN;
+export const doubleOptIn = () => process.env.NEWSLETTER_DOUBLE_OPT_IN === "1";
 export const listConfigured = () => !!token() || process.env.VERCEL !== "1";
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 200;
@@ -59,60 +63,86 @@ function randomId(bytes = 16) {
   return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function load(): Promise<{ list: Subscriber[]; etag?: string }> {
-  const t = token();
-  if (t) {
-    const res = await get(FILE, { access: "private", token: t, useCache: false }).catch((e: unknown) => {
-      if (e instanceof BlobNotFoundError) return null;
-      throw e;
-    });
-    if (!res || res.statusCode !== 200) return { list: [] };
-    const data = JSON.parse(await new Response(res.stream).text());
-    return { list: Array.isArray(data) ? data : [], etag: res.blob.etag };
+async function fileKey(email: string) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email)));
+  return Array.from(d.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function readBlob(pathname: string): Promise<unknown | null> {
+  const res = await get(pathname, { access: "private", token: token()!, useCache: false }).catch((e: unknown) => {
+    if (e instanceof BlobNotFoundError) return null;
+    throw e;
+  });
+  if (!res || res.statusCode !== 200) return null;
+  return JSON.parse(await new Response(res.stream).text());
+}
+
+async function writeOne(s: Subscriber) {
+  const name = `${await fileKey(s.email)}.json`;
+  const body = JSON.stringify(s);
+  if (token()) {
+    await put(PREFIX + name, body, { access: "private", token: token()!, addRandomSuffix: false, allowOverwrite: true, contentType: "application/json", cacheControlMaxAge: 60 });
+  } else {
+    await fs.mkdir(localDir, { recursive: true });
+    await fs.writeFile(path.join(localDir, name), body);
+  }
+}
+
+async function deleteOne(s: Subscriber) {
+  const name = `${await fileKey(s.email)}.json`;
+  if (token()) await del(PREFIX + name, { token: token()! });
+  else await fs.rm(path.join(localDir, name), { force: true });
+}
+
+// Flyttar en gammal gemensam listfil till en fil per kund, en gång.
+async function migrateLegacy() {
+  if (!token()) return;
+  const data = await readBlob(LEGACY);
+  if (!Array.isArray(data)) return;
+  await Promise.all((data as Subscriber[]).map(writeOne));
+  await del(LEGACY, { token: token()! });
+}
+
+async function load(): Promise<Subscriber[]> {
+  if (token()) {
+    await migrateLegacy();
+    const paths: string[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: PREFIX, token: token()!, cursor, limit: 1000 });
+      paths.push(...page.blobs.map((b) => b.pathname));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+    const out: Subscriber[] = [];
+    for (let i = 0; i < paths.length; i += 25) {
+      const chunk = await Promise.all(paths.slice(i, i + 25).map(readBlob));
+      for (const x of chunk) if (x && typeof x === "object") out.push(x as Subscriber);
+    }
+    return out;
   }
   if (process.env.VERCEL === "1") throw new Error("Kundlistan saknar lagring (KUNDLISTA_READ_WRITE_TOKEN).");
   try {
-    return { list: JSON.parse(await fs.readFile(localFile, "utf8")) };
+    const names = await fs.readdir(localDir);
+    return Promise.all(names.map(async (n) => JSON.parse(await fs.readFile(path.join(localDir, n), "utf8")) as Subscriber));
   } catch {
-    return { list: [] };
+    return [];
   }
 }
 
-async function save(list: Subscriber[], etag?: string) {
-  const body = JSON.stringify(list, null, 1);
-  const t = token();
-  if (t) {
-    await put(FILE, body, {
-      access: "private",
-      token: t,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-      ...(etag ? { ifMatch: etag } : {}),
-    });
-    return;
-  }
-  await fs.mkdir(path.dirname(localFile), { recursive: true });
-  await fs.writeFile(localFile, body);
-}
-
-// Läser, ändrar och sparar listan. Om två ändringar sker samtidigt görs den senare om.
+// Läser listan, låter fn ändra den och sparar bara de kunder som ändrats, lagts till eller tagits bort.
 export async function update<T>(fn: (list: Subscriber[]) => T): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    const { list, etag } = await load();
-    const result = fn(list);
-    try {
-      await save(list, etag);
-      return result;
-    } catch (e) {
-      if (e instanceof BlobPreconditionFailedError && attempt < 4) continue;
-      throw e;
-    }
-  }
+  const list = await load();
+  const before = new Map(list.map((s) => [s.id, JSON.stringify(s)]));
+  const byId = new Map(list.map((s) => [s.id, s]));
+  const result = fn(list);
+  const after = new Set(list.map((s) => s.id));
+  for (const s of list) if (before.get(s.id) !== JSON.stringify(s)) await writeOne(s);
+  for (const [id, s] of byId) if (!after.has(id)) await deleteOne(s);
+  return result;
 }
 
 export async function allSubscribers() {
-  return (await load()).list;
+  return load();
 }
 
 export function newSubscriber(email: string, source: string, name?: string): Subscriber {
