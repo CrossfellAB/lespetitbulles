@@ -11,7 +11,7 @@ type Props = {
   button?: string;
 };
 
-type State = { status: "idle" | "sending" | "sent" | "error"; message?: string };
+type State = { status: "idle" | "sending" | "sent" | "error"; message?: string; confirmed?: boolean };
 
 export default function NewsletterForm({ source, askName, dark, kiosk, button = "Anmäl mig" }: Props) {
   const [state, setState] = useState<State>({ status: "idle" });
@@ -43,14 +43,23 @@ export default function NewsletterForm({ source, askName, dark, kiosk, button = 
       const json = await res.json().catch(() => ({}));
       if (res.ok) {
         form.reset();
-        setState({ status: "sent" });
+        setState({ status: "sent", confirmed: json.confirmed === true });
         track("Lead", { content_name: "Nyhetsbrev", content_category: source });
+        if (json.confirmed) track("CompleteRegistration", { content_name: "Nyhetsbrev" });
       } else {
         setState({ status: "error", message: json.error });
       }
     } catch {
       setState({ status: "error" });
     }
+  }
+
+  if (state.status === "sent" && state.confirmed) {
+    return (
+      <div className="alert alert-ok" role="status">
+        <b>Tack, nu är du med!</b> Ett välkomstmejl är på väg till din inkorg.{kiosk ? "" : " Hittar du det inte? Titta i skräpposten."}
+      </div>
+    );
   }
 
   if (state.status === "sent") {

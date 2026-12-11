@@ -51,6 +51,7 @@ const LEGACY = "private/subscribers.json";
 const PREFIX = "private/subs/";
 const localDir = path.join(process.cwd(), ".data", "subs");
 const token = () => process.env.KUNDLISTA_READ_WRITE_TOKEN;
+export const doubleOptIn = () => process.env.NEWSLETTER_DOUBLE_OPT_IN === "1";
 export const listConfigured = () => !!token() || process.env.VERCEL !== "1";
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 200;

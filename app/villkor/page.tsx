@@ -26,7 +26,7 @@ export default function Villkor() {
 
       <h2 id="nyhetsbrev" className="h-m" style={{ margin: "32px 0 12px" }}>Nyhetsbrev och VIP-klubben</h2>
       <p>Anmäler du dig till vårt nyhetsbrev, eller tackar ja till en inbjudan till VIP-klubben, sparar vi din e-postadress, ditt förnamn om du anger det, när och var du anmälde dig (på hemsidan eller i butiken) och när du bekräftade. Vi använder uppgifterna bara för att mejla dig nyheter och erbjudanden från Les Petit Bulles: ost, chark, delikatesser, champagne, provningar och event. Utskicken riktar sig till dig som har fyllt 25 år.</p>
-      <p>Den rättsliga grunden är ditt samtycke. Du blir prenumerant först när du klickat på länken i vårt bekräftelsemejl. Du kan när som helst avregistrera dig via länken i varje mejl, eller genom att mejla {site.email}. Efter en avregistrering sparar vi bara adressen markerad som avregistrerad, så att du inte får fler utskick. Vill du bli helt borttagen, säg till så raderar vi den.</p>
+      <p>Den rättsliga grunden är ditt samtycke. Du blir prenumerant när du kryssat i rutan och skickat anmälan, och får då ett välkomstmejl. Om Josefin lägger till dig i butiken blir du prenumerant först när du själv bekräftat via länken i mejlet. Du kan när som helst avregistrera dig via länken i varje mejl, eller genom att mejla {site.email}. Efter en avregistrering sparar vi bara adressen markerad som avregistrerad, så att du inte får fler utskick. Vill du bli helt borttagen, säg till så raderar vi den.</p>
       <p>Mejlen skickas via vår e-posttjänst Resend och listan lagras hos Vercel, som behandlar uppgifterna för vår räkning. Vi säljer inte listan och lämnar inte ut den till någon annan.</p>
 
       <h2 id="kakor" className="h-m" style={{ margin: "32px 0 12px" }}>Kakor</h2>
