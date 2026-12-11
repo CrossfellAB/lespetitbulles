@@ -9,6 +9,7 @@ import { chapters } from "@/content/kurs";
 import { getService, services } from "@/content/services";
 import { openingHoursText, site } from "@/content/site";
 import { fredagsladan } from "@/content/deli";
+import NewsletterBand from "@/components/NewsletterBand";
 import { products } from "@/content/products";
 
 export const revalidate = 3600;
@@ -113,6 +114,8 @@ export default function Home() {
           </ol>
         </div>
       </section>
+
+      <NewsletterBand />
 
       <section className="section">
         <div className="wrap" style={{ maxWidth: 1180 }}>

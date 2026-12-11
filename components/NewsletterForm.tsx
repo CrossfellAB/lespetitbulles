@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { track } from "@/lib/pixel";
 
 type Props = {
-  source: "sidfot" | "nyhetsbrev" | "butik" | "ipad";
+  source: "sidfot" | "band" | "nyhetsbrev" | "butik" | "ipad";
   askName?: boolean;
   dark?: boolean; // i sidfoten
   kiosk?: boolean; // iPad i butiken: formuläret blir tomt igen efter en stund

@@ -33,6 +33,7 @@ export type Subscriber = {
 
 export const SOURCES: Record<string, string> = {
   sidfot: "Hemsidan (sidfoten)",
+  band: "Hemsidan (rutan på sidan)",
   nyhetsbrev: "Hemsidan (nyhetsbrevssidan)",
   butik: "Butiken (QR-kod)",
   ipad: "Butiken (iPad)",

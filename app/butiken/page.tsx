@@ -4,6 +4,7 @@ import Image from "next/image";
 import ProductGrid from "@/components/ProductGrid";
 import VideoCarousel from "@/components/VideoCarousel";
 import { videoTips } from "@/content/videos";
+import NewsletterBand from "@/components/NewsletterBand";
 import { openingHoursText, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function Butiken() {
         <Image className="page-photo" src="/img/cheeses.jpg" alt="Franska ostar på rad" width={1600} height={900} priority sizes="100vw" />
         {videoTips.length > 0 && <VideoCarousel videos={videoTips} />}
       </section>
+      <NewsletterBand />
       <section className="section">
         <div className="wrap" style={{ maxWidth: 1180 }}>
           <div className="section-head"><h2 className="h-l">Nytt på hyllan</h2></div>

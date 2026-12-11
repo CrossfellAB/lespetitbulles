@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { glassMenu, menu, menuPdf as textMenuPdf, type MenuItem } from "@/content/meny";
 import { getMenu, type MenuFile } from "@/lib/store";
+import NewsletterBand from "@/components/NewsletterBand";
 import { openingHoursText, site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -115,6 +116,7 @@ export default async function Meny() {
           </p>
         </div>
       </section>
+      <NewsletterBand />
     </>
   );
 }

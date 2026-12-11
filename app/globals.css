@@ -558,3 +558,19 @@ a.event:hover { background: var(--chalk); color: var(--ink); }
 .adm-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
 .adm-filter input, .adm-filter select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: 15px var(--sans); background: var(--chalk); }
 .adm-row.sub { grid-template-columns: 1fr auto; }
+
+/* Stor anmälningsruta mellan sektioner */
+.nl-band-wrap { padding: 24px 0 56px; }
+.nl-band { background: var(--apricot); color: var(--plum); border-radius: var(--radius); padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px 56px; align-items: center; }
+.nl-band .eyebrow { color: var(--wine); }
+.nl-band h2 { font: 600 clamp(32px, 4.4vw, 54px)/1.05 var(--serif); color: var(--plum); margin: 6px 0 16px; letter-spacing: -.01em; }
+.nl-band-text p:last-child { margin: 0; font-size: 18px; color: var(--plum); }
+.nl-band .field label { color: var(--plum); }
+.nl-band .field input { background: var(--chalk); border: 2px solid var(--plum); border-radius: 10px; }
+.nl-band .nb-consent { color: var(--plum); }
+.nl-band .nb-consent a { color: var(--wine); }
+.nl-band .btn-wine { background: var(--plum); padding: 16px 32px; font-size: 17px; }
+.nl-band .btn-wine:hover { background: var(--wine); }
+@media (max-width: 860px) { .nl-band { grid-template-columns: 1fr; } }
+/* Finns den stora rutan på sidan behövs inte den lilla i sidfoten. */
+body:has(.nl-band) .footer-news { display: none; }

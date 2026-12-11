@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EventList from "@/components/EventList";
 import InquiryForm from "@/components/InquiryForm";
+import NewsletterBand from "@/components/NewsletterBand";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default async function EventPage({ searchParams }: { searchParams: Promis
           <EventList />
         </div>
       </section>
+      <NewsletterBand title="Missa aldrig en provning." text="Provningar och event fylls snabbt. Som prenumerant får du veta först, tillsammans med nyheter om ostar, chark och delikatesser på hyllan." />
       <section className="section">
         <div className="wrap split" style={{ maxWidth: 1180 }}>
           <div className="prose">
