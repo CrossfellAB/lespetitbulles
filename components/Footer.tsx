@@ -2,10 +2,18 @@ import Link from "next/link";
 import Image from "next/image";
 import { openingHoursText, site } from "@/content/site";
 import { CookieSettingsLink } from "@/components/MetaPixel";
+import NewsletterForm from "@/components/NewsletterForm";
 
 export default function Footer() {
   return (
     <footer className="site-footer">
+      <div className="wrap footer-news">
+        <div>
+          <h3>Nyhetsbrev</h3>
+          <p>Nytt i deli-disken, ostar, chark, champagne och inbjudningar till provningar. Direkt i mejlen.</p>
+        </div>
+        <NewsletterForm source="sidfot" dark />
+      </div>
       <div className="wrap footer-grid">
         <div className="footer-brand">
           <Image src="/img/logo.png" alt="Les Petit Bulles" width={224} height={224} />

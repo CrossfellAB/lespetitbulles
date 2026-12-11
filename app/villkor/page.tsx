@@ -24,8 +24,13 @@ export default function Villkor() {
       <p>När du beställer eller skickar en förfrågan sparar vi namn, e-post, telefon och det du skriver, för att kunna leverera och svara dig. Betalningar hanteras av Stripe och mejl skickas via vår e-posttjänst. Vi säljer eller delar inte dina uppgifter med någon annan och sparar dem inte längre än vi behöver för bokföring och kundkontakt.</p>
       <p>Vill du se, ändra eller ta bort dina uppgifter? Mejla {site.email}.</p>
 
+      <h2 id="nyhetsbrev" className="h-m" style={{ margin: "32px 0 12px" }}>Nyhetsbrev och VIP-klubben</h2>
+      <p>Anmäler du dig till vårt nyhetsbrev, eller tackar ja till en inbjudan till VIP-klubben, sparar vi din e-postadress, ditt förnamn om du anger det, när och var du anmälde dig (på hemsidan eller i butiken) och när du bekräftade. Vi använder uppgifterna bara för att mejla dig nyheter och erbjudanden från Les Petit Bulles: ost, chark, delikatesser, champagne, provningar och event. Utskicken riktar sig till dig som har fyllt 25 år.</p>
+      <p>Den rättsliga grunden är ditt samtycke. Du blir prenumerant först när du klickat på länken i vårt bekräftelsemejl. Du kan när som helst avregistrera dig via länken i varje mejl, eller genom att mejla {site.email}. Efter en avregistrering sparar vi bara adressen markerad som avregistrerad, så att du inte får fler utskick. Vill du bli helt borttagen, säg till så raderar vi den.</p>
+      <p>Mejlen skickas via vår e-posttjänst Resend och listan lagras hos Vercel, som behandlar uppgifterna för vår räkning. Vi säljer inte listan och lämnar inte ut den till någon annan.</p>
+
       <h2 id="kakor" className="h-m" style={{ margin: "32px 0 12px" }}>Kakor</h2>
-      <p>Om du godkänner det använder vi Meta-pixeln, en kaka från Meta (Facebook och Instagram). Den talar om för Meta att du besökt sidan, skickat en förfrågan eller gjort en beställning och vad den kostade, så att vi kan se vilka annonser som fungerar och visa annonser för rätt personer. Meta kan koppla uppgifterna till ditt konto hos dem. Vi skickar aldrig ditt namn, din e-post eller ditt telefonnummer till Meta.</p>
+      <p>Om du godkänner det använder vi Meta-pixeln, en kaka från Meta (Facebook och Instagram). Den talar om för Meta att du besökt sidan, skickat en förfrågan eller gjort en beställning och vad den kostade, så att vi kan se vilka annonser som fungerar och visa annonser för rätt personer. Meta kan koppla uppgifterna till ditt konto hos dem. Den berättar också om du anmält dig till nyhetsbrevet, men vi skickar aldrig ditt namn, din e-post eller ditt telefonnummer till Meta.</p>
       <p>Säger du nej laddas ingenting från Meta. Du kan ändra ditt val när som helst via länken Kakor längst ner på sidan. Utöver det använder sidan bara det som behövs för att varukorgen och sidan ska fungera.</p>
     </section>
   );
