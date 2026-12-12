@@ -36,6 +36,6 @@ export const openingHoursText = [
 ];
 
 // Dagar då butiken är stängd trots ordinarie öppettider (helgdagar, semester), format "ÅÅÅÅ-MM-DD".
-export const closedDates: string[] = ["2026-12-24", "2026-12-26", "2026-12-31", "2027-01-06"];
+export const closedDates: string[] = ["2026-12-24", "2026-12-31", "2027-01-06"];
 
 // Fredagslådan, Ostpåsen, ostar och hämtningstider finns i content/deli.ts.

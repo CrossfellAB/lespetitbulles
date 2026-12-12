@@ -60,8 +60,8 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
       ? undefined
       : deliSettings.pickupHours[wd] ??
       deliSettings.seasonalPickupHours.find((s) => s.weekday === wd && key >= s.from && key <= s.to);
-    // Dagar då butiken annars har stängt men en låda har en extra hämtningsdag (t.ex. Adventslådan 21–22 dec,
-    // Fredagslådan 26 dec). Det gäller även dagar i closedDates.
+    // Dagar då butiken annars har stängt men en låda har en extra hämtningsdag (t.ex. Adventslådan 21–22 dec).
+    // Det gäller även dagar i closedDates.
     const extra = regular
       ? undefined
       : featuredItems.flatMap((item) => item.extraPickupDates ?? []).find((d) => d.date === key);

@@ -106,11 +106,10 @@ export const fredagsladan: DeliItem = {
     dates: ["2026-12-13", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-26"],
     note: "i jul bara den 13, 16–23 och 26 december",
   },
-  // Måndag–tisdag 21–22 dec och lördag 26 dec har butiken annars stängt för hämtning.
+  // Måndag–tisdag 21–22 dec har butiken annars stängt för hämtning. Lördag 26 dec är öppet som en vanlig lördag.
   extraPickupDates: [
     { date: "2026-12-21", first: "11:00", last: "18:00" },
     { date: "2026-12-22", first: "11:00", last: "18:00" },
-    { date: "2026-12-26", first: "11:00", last: "16:00" },
   ],
 };
 
