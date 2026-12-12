@@ -26,6 +26,9 @@ export type DeliItem = {
   extraPickupDates?: { date: string; first: string; last: string }[];
   // Sista dag varan kan hämtas (ÅÅÅÅ-MM-DD). Senare dagar går inte att välja när varan ligger i korgen.
   lastPickupDate?: string;
+  // Under en period (t.ex. julen) går varan bara att hämta just de här datumen (ÅÅÅÅ-MM-DD), båda gränserna inräknade.
+  // Dagar då butiken annars har stängt läggs in i extraPickupDates också. note visas i varukorgen.
+  pickupPeriod?: { from: string; to: string; dates: string[]; note: string };
   // Varan går att beställa till och med denna tid, svensk tid (ÅÅÅÅ-MM-DDTHH:MM). Därefter visas den som stängd.
   orderUntil?: string;
 };
@@ -93,9 +96,22 @@ export const fredagsladan: DeliItem = {
   image: "/img/platter.jpg",
   imageAlt: "Fat med ost, chark, oliver och kex",
   text: [
-    "Lådan innehåller alltid tre olika ostar, tre sorters chark, kex, marmelad, oliver, marconamandlar och vindruvor. Vilka ostar som ingår varierar, men vi visar alltid veckans låda på Instagram och Facebook.",
+    "I jul kan Fredagslådan hämtas söndag 13 december, varje dag 16–23 december (även måndag och tisdag) och lördag 26 december. Lådan innehåller alltid tre olika ostar, tre sorters chark, kex, marmelad, oliver, marconamandlar och vindruvor. Vilka ostar som ingår varierar, men vi visar alltid veckans låda på Instagram och Facebook.",
   ],
   variants: [{ id: "fredagsladan", priceSek: 169 }],
+  // Julen 2026 enligt Josefin: 13/12, 16–23/12 och 26/12. Inte 14–15/12, 24–25/12 eller 27/12. Därefter vanliga dagar.
+  pickupPeriod: {
+    from: "2026-12-13",
+    to: "2026-12-27",
+    dates: ["2026-12-13", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-26"],
+    note: "i jul bara den 13, 16–23 och 26 december",
+  },
+  // Måndag–tisdag 21–22 dec och lördag 26 dec har butiken annars stängt för hämtning.
+  extraPickupDates: [
+    { date: "2026-12-21", first: "11:00", last: "18:00" },
+    { date: "2026-12-22", first: "11:00", last: "18:00" },
+    { date: "2026-12-26", first: "11:00", last: "16:00" },
+  ],
 };
 
 export const ostpasen: DeliItem = {
@@ -227,7 +243,7 @@ export const featuredItems: DeliItem[] = [adventsladan, uppesittarladan, fredags
 // Lådor i korgen som begränsar när hela beställningen kan hämtas.
 export function restrictingItems(variantIds: string[], items: DeliItem[] = featuredItems): DeliItem[] {
   return items.filter(
-    (item) => (item.pickupWeekdays || item.extraPickupDates || item.lastPickupDate) && item.variants.some((v) => variantIds.includes(v.id)),
+    (item) => (item.pickupWeekdays || item.extraPickupDates || item.lastPickupDate || item.pickupPeriod) && item.variants.some((v) => variantIds.includes(v.id)),
   );
 }
 
@@ -238,6 +254,10 @@ export function pickupDayAllowed(day: { date: string; weekday: number; itemOnly?
   return items.every(
     (item) =>
       (!item.lastPickupDate || day.date <= item.lastPickupDate) &&
+      (!item.pickupPeriod ||
+        day.date < item.pickupPeriod.from ||
+        day.date > item.pickupPeriod.to ||
+        item.pickupPeriod.dates.includes(day.date)) &&
       (!item.pickupWeekdays || item.pickupWeekdays.includes(day.weekday) || hasExtra(item)),
   );
 }

@@ -35,6 +35,13 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
     const extraDays = allDays.filter(
       (d) => pickupDayAllowed(d, items) && !(weekdays ?? []).includes(d.weekday) && items.some((i) => i.extraPickupDates?.some((e) => e.date === d.date)),
     );
+    // En låda med en egen period (t.ex. Fredagslådan i jul) beskrivs med sin egen text, men bara medan perioden syns i listan.
+    const periodItem = items.find(
+      (i) => i.pickupPeriod && allDays.some((d) => d.date >= i.pickupPeriod!.from && d.date <= i.pickupPeriod!.to),
+    );
+    if (weekdays === null && periodItem) {
+      return { items, names: items.map((i) => i.name), text: periodItem.pickupPeriod!.note };
+    }
     const parts = (weekdays ?? []).map((d) => weekdayNames[d]);
     if (extraDays.length) {
       const nums = extraDays.map((d) => String(Number(d.date.slice(8))));
@@ -247,7 +254,7 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
         )}
         {days.length ? (
           <form className="form" onSubmit={onSubmit}>
-            {restriction && (
+            {restriction?.text && (
               <p className="small" style={{ margin: 0 }}>
                 {restriction.names.join(" och ")} hämtas {restriction.text}, så hela beställningen hämtas då.
               </p>
