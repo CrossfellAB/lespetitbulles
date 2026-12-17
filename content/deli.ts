@@ -36,10 +36,12 @@ export type DeliItem = {
 export const adventsladan: DeliItem = {
   slug: "adventsladan",
   name: "Adventslådan",
-  lead: "En generös låda för att fira in advent med vänner och familj!",
+  lead: "En generös låda för att fira in advent med vänner och familj (ca 4 personer)!",
   image: "/img/adventsladan.jpeg",
   imageAlt: "Adventslådan med ostar, chark, oliver, vindruvor och marmelad",
-  text: ["Boka vår adventslåda för upphämtning lördag eller söndag, eller 21–22 december. Sista hämtning är tisdag 22 december kl. 18. Lådan innehåller fyra olika ostar, chark, kex, marmelad, oliver och frukt:"],
+  text: [
+    "Boka vår adventslåda för upphämtning lördag eller söndag, eller 21–23 december. Sista hämtning är onsdag 23 december kl. 18. Lådan räcker till ca 4 personer och innehåller fyra olika ostar, chark, kex, marmelad, oliver och frukt:",
+  ],
   contents: [
     "100 g Gammel Knas",
     "200 g Brie",
@@ -49,44 +51,53 @@ export const adventsladan: DeliItem = {
     "100 g serranoskinka",
     "Kex, marmelad, oliver och frukt",
   ],
+  imageNote: "Exakt innehåll kan ändras beroende på tillgång.",
   variants: [{ id: "adventsladan", priceSek: 548 }],
   pickupWeekdays: [6, 0],
   extraPickupDates: [
     { date: "2026-12-21", first: "11:00", last: "18:00" },
     { date: "2026-12-22", first: "11:00", last: "18:00" },
+    { date: "2026-12-23", first: "11:00", last: "18:00" },
   ],
-  lastPickupDate: "2026-12-22",
-  // Sista hämtning 22 dec kl. 18, och vi packar på en timme.
-  orderUntil: "2026-12-22T17:00",
+  lastPickupDate: "2026-12-23",
+  // Sista hämtning 23 dec kl. 18, och vi packar på en timme.
+  orderUntil: "2026-12-23T17:00",
 };
 
 export const uppesittarladan: DeliItem = {
   slug: "uppesittarladan",
   name: "Uppesittarlådan",
-  lead: "Här finns något för alla (4–6 personer).",
+  lead: "Här finns något för alla (ca 6 personer).",
   image: "/img/uppesittarladan.jpg",
   imageAlt: "Illustration: tomten äter ost och chark från en stor bricka framför tv:n",
   imagePosition: "62% center",
-  imageNote: "Bilden är en illustration och föreställer inte den riktiga uppesittarlådan.",
   text: [
-    "En generös låda som räcker hela uppesittarkvällen. Beställ senast 22 december kl. 20 och hämta den hos oss den 23 december, senast kl. 18. Lådan innehåller:",
+    "En generös låda som räcker hela uppesittarkvällen för ca 6 personer. Hämta den hos oss lördag eller söndag, eller 21–23 december. Sista hämtning är onsdag 23 december kl. 18. Lådan innehåller:",
   ],
   contents: [
     "100 g grönmögelost",
-    "200 g Brie",
-    "100 g lagrad cheddar",
-    "100 g Thise julost",
-    "100 g fänkålssalami",
+    "250 g Brie",
+    "150 g lagrad cheddar",
+    "150 g Thise julost",
+    "150 g fänkålssalami",
     "100 g serranoskinka",
     "Kex, marconamandlar, pepparkakor, marmelad, oliver och frukt",
+    "Bruschettaröra",
+    "Hummus och grönsaksstavar",
     "Julnötter & julgodis",
   ],
+  imageNote: "Bilden är en illustration och föreställer inte den riktiga uppesittarlådan. Exakt innehåll kan ändras beroende på tillgång.",
   variants: [{ id: "uppesittarladan", priceSek: 698 }],
-  // Hämtas bara den 23 december (en onsdag, så butikens vanliga tider 11–18 gäller).
-  pickupWeekdays: [],
-  extraPickupDates: [{ date: "2026-12-23", first: "11:00", last: "18:00" }],
+  // Samma hämtningsdagar som Adventslådan: lördag–söndag samt 21–23 december.
+  pickupWeekdays: [6, 0],
+  extraPickupDates: [
+    { date: "2026-12-21", first: "11:00", last: "18:00" },
+    { date: "2026-12-22", first: "11:00", last: "18:00" },
+    { date: "2026-12-23", first: "11:00", last: "18:00" },
+  ],
   lastPickupDate: "2026-12-23",
-  orderUntil: "2026-12-22T20:00",
+  // Sista hämtning 23 dec kl. 18, och vi packar på en timme.
+  orderUntil: "2026-12-23T17:00",
 };
 
 export const fredagsladan: DeliItem = {
@@ -186,26 +197,12 @@ export const cheeses: DeliItem[] = [
     ],
     variants: [{ id: "beemster-royaal-200", label: "200 g", priceSek: 98 }],
   },
-  {
-    slug: "montagnolo-affine",
-    name: "Montagnolo Affiné",
-    lead: "Allgäu, Tyskland",
-    image: "/img/ost-montagnolo.jpg",
-    imageContain: true,
-    imageAlt: "Hjul av Montagnolo Affiné med en utskuren bit",
-    text: [
-      "En krämig dubbelgrädd blåmögelost från Allgäu, med en vacker grå, lagrad skorpa.",
-      "Montagnolo är en mild och lättillgänglig blåmögelost, perfekt för den som tycker att blått brukar vara för starkt. Det smöriga, nästan smältande inre har ett fint blått stråk som ger djup utan att ta över. Härlig med honung, päron eller valnötter, och ett säkert kort på ostbrickan.",
-    ],
-    variants: [{ id: "montagnolo-150", label: "150 g", priceSek: 57 }],
-  },
 ];
 
 export const extras: DeliItem[] = [
   { slug: "fikon-antona", name: "Fikonmarmelad", lead: "Charles Antona, 110 g", variants: [{ id: "fikon-antona", priceSek: 49 }] },
   { slug: "belberry-apple", name: "Äpple- och calvadosmarmelad", lead: "Belberry", variants: [{ id: "belberry-apple", priceSek: 65 }] },
   { slug: "hafi-tomat", name: "Tomat- och chilimarmelad", lead: "Hafi", variants: [{ id: "hafi-tomat", priceSek: 59 }] },
-  { slug: "gordal-karna", name: "Gordal-oliver med kärna", variants: [{ id: "gordal-karna", priceSek: 69 }] },
   { slug: "gordal-chili", name: "Gordal-oliver, urkärnade med chili", variants: [{ id: "gordal-chili", priceSek: 69 }] },
   { slug: "tunnbrodschips", name: "Tunnbrödschips", lead: "Sigtuna Deli", variants: [{ id: "tunnbrodschips", priceSek: 79 }] },
   { slug: "minitoast", name: "Minitoast", variants: [{ id: "minitoast", priceSek: 39 }] },
