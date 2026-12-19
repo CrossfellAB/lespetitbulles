@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DeliOrder from "@/components/DeliOrder";
 import { adventsladan, deliSettings, featuredItems, fredagsladan, pickupHoursText } from "@/content/deli";
 import { site } from "@/content/site";
-import { closedVariantIds, getPickupDays } from "@/lib/pickup";
+import { closedNotes, closedVariantIds, getPickupDays } from "@/lib/pickup";
 import NewsletterBand from "@/components/NewsletterBand";
 import { getDeli } from "@/lib/store";
 
@@ -38,6 +38,7 @@ export default async function DeliToGo({ searchParams }: { searchParams: Promise
             extras={extras}
             days={days}
             closedIds={closedVariantIds()}
+            closedNotes={closedNotes()}
             maxPerLine={deliSettings.maxPerLine}
             cancelled={avbruten !== undefined}
           />

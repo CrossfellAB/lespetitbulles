@@ -12,14 +12,15 @@ type Props = {
   extras: DeliItem[];
   days: PickupDay[];
   maxPerLine: number;
-  closedIds?: string[]; // varor vars beställningstid har gått ut
+  closedIds?: string[]; // varor vars beställningstid har gått ut eller som är pausade
+  closedNotes?: Record<string, string>; // egen text för pausade varor
   cancelled?: boolean;
 };
 
 type Cart = Record<string, number>;
 const STORAGE_KEY = "lpb-deli-cart";
 
-export default function DeliOrder({ featured, cheeses, extras, days: allDays, maxPerLine, closedIds = [], cancelled }: Props) {
+export default function DeliOrder({ featured, cheeses, extras, days: allDays, maxPerLine, closedIds = [], closedNotes = {}, cancelled }: Props) {
   const [cart, setCart] = useState<Cart>({});
   // Vissa lådor (t.ex. Adventslådan) hämtas bara vissa dagar. Då gäller det hela beställningen.
   const restriction = useMemo(() => {
@@ -99,7 +100,7 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
     setCart((c) => ({ ...c, [id]: Math.max(0, Math.min(maxPerLine, q)) }));
 
   const stepper = (v: DeliVariant, name: string) => {
-    if (closedIds.includes(v.id)) return <span className="small">Beställningen är stängd</span>;
+    if (closedIds.includes(v.id)) return <span className="small">{closedNotes[v.id] ?? "Beställningen är stängd"}</span>;
     const q = cart[v.id] ?? 0;
     if (!q) {
       return (
