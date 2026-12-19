@@ -31,6 +31,9 @@ export type DeliItem = {
   pickupPeriod?: { from: string; to: string; dates: string[]; note: string };
   // Varan går att beställa till och med denna tid, svensk tid (ÅÅÅÅ-MM-DDTHH:MM). Därefter visas den som stängd.
   orderUntil?: string;
+  // Tillfälliga pauser: varan går inte att beställa från from till until, svensk tid (ÅÅÅÅ-MM-DDTHH:MM).
+  // Den öppnar igen av sig själv när until har passerat. note visas i stället för knappen.
+  orderPauses?: { from: string; until: string; note: string }[];
 };
 
 export const adventsladan: DeliItem = {
@@ -62,6 +65,8 @@ export const adventsladan: DeliItem = {
   lastPickupDate: "2026-12-23",
   // Sista hämtning 23 dec kl. 18, och vi packar på en timme.
   orderUntil: "2026-12-23T17:00",
+  // Josefin 19/12: fullt i butiken, pausa beställningar resten av dagen. Öppnar igen söndag 20/12 kl. 00.
+  orderPauses: [{ from: "2026-12-19T00:00", until: "2026-12-20T00:00", note: "Pausad idag, beställ igen i morgon" }],
 };
 
 export const uppesittarladan: DeliItem = {

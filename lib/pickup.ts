@@ -80,13 +80,33 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
   return days;
 }
 
-// Varor vars beställningstid (orderUntil) har gått ut. De visas som stängda och går inte att betala.
-export function closedVariantIds(now: Date = new Date()): string[] {
+function nowKeyOf(now: Date) {
   const p = stockholmParts(now);
-  const nowKey = `${toKey(p.y, p.m, p.d)}T${String(p.hh).padStart(2, "0")}:${String(p.mm).padStart(2, "0")}`;
+  return `${toKey(p.y, p.m, p.d)}T${String(p.hh).padStart(2, "0")}:${String(p.mm).padStart(2, "0")}`;
+}
+
+function activePause(item: DeliItem, nowKey: string) {
+  return item.orderPauses?.find((pause) => nowKey >= pause.from && nowKey < pause.until);
+}
+
+// Varor vars beställningstid (orderUntil) har gått ut eller som är pausade just nu (orderPauses).
+// De visas som stängda och går inte att betala.
+export function closedVariantIds(now: Date = new Date()): string[] {
+  const nowKey = nowKeyOf(now);
   return featuredItems
-    .filter((item) => item.orderUntil && nowKey >= item.orderUntil)
+    .filter((item) => (item.orderUntil && nowKey >= item.orderUntil) || activePause(item, nowKey))
     .flatMap((item) => item.variants.map((v) => v.id));
+}
+
+// Text att visa för varor som är pausade just nu, per varu-id.
+export function closedNotes(now: Date = new Date()): Record<string, string> {
+  const nowKey = nowKeyOf(now);
+  return Object.fromEntries(
+    featuredItems.flatMap((item) => {
+      const pause = activePause(item, nowKey);
+      return pause ? item.variants.map((v) => [v.id, pause.note]) : [];
+    }),
+  );
 }
 
 // items = lådorna i korgen som begränsar hämtningen (restrictingItems i content/deli.ts).
