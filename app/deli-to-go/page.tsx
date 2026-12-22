@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DeliOrder from "@/components/DeliOrder";
 import { adventsladan, deliSettings, featuredItems, fredagsladan, pickupHoursText } from "@/content/deli";
 import { site } from "@/content/site";
-import { closedNotes, closedVariantIds, getPickupDays } from "@/lib/pickup";
+import { activeSitePause, closedNotes, closedVariantIds, getPickupDays } from "@/lib/pickup";
 import NewsletterBand from "@/components/NewsletterBand";
 import { getDeli } from "@/lib/store";
 
@@ -16,6 +16,11 @@ export default async function DeliToGo({ searchParams }: { searchParams: Promise
   const { avbruten } = await searchParams;
   const days = getPickupDays();
   const { cheeses, extras } = await getDeli();
+  // Under en paus för hela Deli To-Go stängs alla varor, även ostar och tillbehör från /admin.
+  const pause = activeSitePause();
+  const allIds = [...featuredItems, ...cheeses, ...extras].flatMap((i) => i.variants.map((v) => v.id));
+  const closedIds = pause ? allIds : closedVariantIds();
+  const notes = pause ? Object.fromEntries(allIds.map((id) => [id, pause.label])) : closedNotes();
   return (
     <>
       <section className="wrap page-hero center">
@@ -24,6 +29,11 @@ export default async function DeliToGo({ searchParams }: { searchParams: Promise
         <p className="lead">
           Välj det du vill ha, betala här på sidan och hämta i butiken i {site.address.line1}. Vi packar din beställning på en timme.
         </p>
+        {pause && (
+          <div className="alert alert-err" role="status" style={{ maxWidth: 640, margin: "18px auto 0" }}>
+            {pause.note}
+          </div>
+        )}
         <div className="ticket-facts deli-facts">
           <div><b>Hämta</b>{pickupHoursText.map((o) => `${o.days.toLowerCase()} ${o.hours}`).join(", ")}</div>
           <div><b>Redo</b>en timme efter beställning</div>
@@ -37,8 +47,8 @@ export default async function DeliToGo({ searchParams }: { searchParams: Promise
             cheeses={cheeses}
             extras={extras}
             days={days}
-            closedIds={closedVariantIds()}
-            closedNotes={closedNotes()}
+            closedIds={closedIds}
+            closedNotes={notes}
             maxPerLine={deliSettings.maxPerLine}
             cancelled={avbruten !== undefined}
           />

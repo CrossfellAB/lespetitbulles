@@ -216,6 +216,17 @@ export const extras: DeliItem[] = [
 
 export const deliSettings = {
   maxPerLine: 10,
+  // Paus för hela Deli To-Go: inget går att beställa från from till until, svensk tid (ÅÅÅÅ-MM-DDTHH:MM).
+  // Öppnar igen av sig själv när until har passerat. note visas överst på sidan, label vid varje vara.
+  orderPauses: [
+    // Josefin 22/12: inga fler webbeställningar före jul. Öppnar igen på juldagen 25/12 kl. 00.
+    {
+      from: "2026-12-22T00:00",
+      until: "2026-12-25T00:00",
+      label: "Pausad till juldagen",
+      note: "Just nu tar vi inte emot beställningar här på hemsidan. Vi öppnar igen på juldagen, 25 december. Välkommen in i butiken!",
+    },
+  ] as { from: string; until: string; label: string; note: string }[],
   // Hämtning: veckodag (0 = söndag … 6 = lördag) → första och sista hämtningstid.
   pickupHours: {
     3: { first: "11:00", last: "18:00" },
