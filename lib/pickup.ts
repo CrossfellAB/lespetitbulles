@@ -98,6 +98,12 @@ export function closedVariantIds(now: Date = new Date()): string[] {
     .flatMap((item) => item.variants.map((v) => v.id));
 }
 
+// Paus för hela Deli To-Go (deliSettings.orderPauses), om en gäller just nu.
+export function activeSitePause(now: Date = new Date()) {
+  const nowKey = nowKeyOf(now);
+  return deliSettings.orderPauses.find((pause) => nowKey >= pause.from && nowKey < pause.until) ?? null;
+}
+
 // Text att visa för varor som är pausade just nu, per varu-id.
 export function closedNotes(now: Date = new Date()): Record<string, string> {
   const nowKey = nowKeyOf(now);

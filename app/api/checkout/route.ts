@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildCatalog, restrictingItems, deliSettings } from "@/content/deli";
-import { closedVariantIds, dayLabel, isValidPickup } from "@/lib/pickup";
+import { activeSitePause, closedVariantIds, dayLabel, isValidPickup } from "@/lib/pickup";
 import { getDeli } from "@/lib/store";
 import { getStripe } from "@/lib/stripe";
 import { siteUrl } from "@/lib/url";
@@ -8,6 +8,8 @@ import { siteUrl } from "@/lib/url";
 const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(req: Request) {
+  const pause = activeSitePause();
+  if (pause) return NextResponse.json({ error: pause.note }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   const date = clean(body.date, 10);
   const time = clean(body.time, 5);
