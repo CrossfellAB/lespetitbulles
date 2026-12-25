@@ -33,7 +33,7 @@ const minutes = (hhmm: string) => {
 const fmtTime = (mins: number) =>
   `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
 
-export type PickupDay = { date: string; label: string; weekday: number; times: string[]; itemOnly?: boolean };
+export type PickupDay = { date: string; label: string; weekday: number; times: string[]; itemOnly?: boolean; tooLateFor?: string[] };
 
 const weekdayNames = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
 const monthNames = ["jan", "feb", "mars", "april", "maj", "juni", "juli", "aug", "sep", "okt", "nov", "dec"];
@@ -60,7 +60,7 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
       ? undefined
       : deliSettings.pickupHours[wd] ??
       deliSettings.seasonalPickupHours.find((s) => s.weekday === wd && key >= s.from && key <= s.to);
-    // Dagar då butiken annars har stängt men en låda har en extra hämtningsdag (t.ex. Adventslådan 21–22 dec).
+    // Dagar då butiken annars har stängt men en låda har en extra hämtningsdag (t.ex. Fredagslådan 21–22 dec).
     // Det gäller även dagar i closedDates.
     const extra = regular
       ? undefined
@@ -75,7 +75,20 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
       const slot = day.getTime() + t * 60 * 1000;
       if (slot >= earliest) times.push(fmtTime(t));
     }
-    if (times.length) days.push({ date: key, label: dayLabel(key), weekday: wd, times, ...(extra ? { itemOnly: true } : {}) });
+    // Lådor som måste beställas dagen innan och där tiden har gått ut för den här dagen.
+    const tooLateFor = featuredItems
+      .filter((item) => item.orderDayBefore && nowLocal > day.getTime() - 24 * 60 * 60 * 1000 + minutes(item.orderDayBefore) * 60 * 1000)
+      .map((item) => item.slug);
+    if (times.length) {
+      days.push({
+        date: key,
+        label: dayLabel(key),
+        weekday: wd,
+        times,
+        ...(extra ? { itemOnly: true } : {}),
+        ...(tooLateFor.length ? { tooLateFor } : {}),
+      });
+    }
   }
   return days;
 }

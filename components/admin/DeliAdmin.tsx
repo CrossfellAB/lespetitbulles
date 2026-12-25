@@ -236,7 +236,7 @@ export default function DeliAdmin({ initial, mode }: { initial: StoredDeli; mode
 
   return (
     <section>
-      <p className="small">Det du ändrar här syns direkt på <a href="/deli-to-go" target="_blank">/deli-to-go</a>. Fredagslådan och Ostpåsen ändrar Mats.</p>
+      <p className="small">Det du ändrar här syns direkt på <a href="/deli-to-go" target="_blank">/deli-to-go</a>. Lådorna och Ostpåsen ändrar Mats.</p>
       {msg && <div className={msg.ok ? "alert alert-ok" : "alert alert-err"} role="status">{msg.text}</div>}
       {section("cheeses", "Ostar i bit", "Varje ost kan ha upp till fyra vikter med egna priser.", "+ Lägg till ost")}
       {section("extras", "Extra tillbehör", "Marmelad, oliver, kex och annat som går att lägga till i beställningen.", "+ Lägg till tillbehör")}

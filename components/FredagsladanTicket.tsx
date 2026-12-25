@@ -5,12 +5,12 @@ import { fredagsladan } from "@/content/deli";
 export default function FredagsladanTicket() {
   return (
     <div className="ticket">
-      <Image src="/img/platter.jpg" alt="Fat med ost, chark, oliver och kex" width={900} height={700} sizes="(max-width: 860px) 100vw, 50vw" />
+      <Image src={fredagsladan.image!} alt={fredagsladan.imageAlt!} width={900} height={700} sizes="(max-width: 860px) 100vw, 50vw" />
       <div className="ticket-body">
         <p className="eyebrow">Deli To-Go</p>
-        <h2 className="h-l">Fredagslådan</h2>
+        <h2 className="h-l">{fredagsladan.name}</h2>
         <p style={{ margin: 0, fontSize: 18 }}>
-          {fredagsladan.lead} Tre ostar, tre sorters chark, kex, marmelad, oliver, marconamandlar och vindruvor. Betala här på sidan och hämta i butiken.
+          {fredagsladan.lead} Tre ostar, tre sorters chark, kex, marmelad, oliver, marconamandlar och frukt. Betala här på sidan och hämta i butiken.
         </p>
         <div className="ticket-facts">
           <div><b>Hämta</b>ons–fre 11–18, lör 11–16</div>
@@ -22,7 +22,7 @@ export default function FredagsladanTicket() {
           <Link href="/deli-to-go#fredagsladan" className="btn btn-clay">Beställ</Link>
         </div>
         <p className="small" style={{ marginBottom: 0 }}>
-          I <Link href="/deli-to-go">Deli To-Go</Link> finns också Ostpåsen, ostar i bit och tillbehör.
+          I <Link href="/deli-to-go">Deli To-Go</Link> finns också Mellanlådan, Stora lådan, Ostpåsen, ostar i bit och tillbehör.
         </p>
       </div>
     </div>
