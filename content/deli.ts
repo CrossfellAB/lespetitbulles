@@ -52,18 +52,6 @@ export const fredagsladan: DeliItem = {
   ],
   imageNote: "Bilden är ett exempel på hur lådan kan se ut, inte den exakta lådan.",
   variants: [{ id: "fredagsladan", priceSek: 169 }],
-  // Julen 2026 enligt Josefin: 13/12, 16–23/12 och 26/12. Inte 14–15/12, 24–25/12 eller 27/12. Därefter vanliga dagar.
-  pickupPeriod: {
-    from: "2026-12-13",
-    to: "2026-12-27",
-    dates: ["2026-12-13", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-26"],
-    note: "den 26 december och sedan igen från den 30 december",
-  },
-  // Måndag–tisdag 21–22 dec har butiken annars stängt för hämtning. Lördag 26 dec är öppet som en vanlig lördag.
-  extraPickupDates: [
-    { date: "2026-12-21", first: "11:00", last: "18:00" },
-    { date: "2026-12-22", first: "11:00", last: "18:00" },
-  ],
 };
 
 export const mellanladan: DeliItem = {
@@ -196,6 +184,7 @@ export const deliSettings = {
       note: "Just nu tar vi inte emot beställningar här på hemsidan. Vi öppnar igen på annandag jul, 26 december. Välkommen in i butiken!",
     },
   ] as { from: string; until: string; label: string; note: string }[],
+  // Enstaka dagar med andra öppettider ligger i specialOpenings i content/site.ts.
   // Hämtning: veckodag (0 = söndag … 6 = lördag) → första och sista hämtningstid.
   pickupHours: {
     3: { first: "11:00", last: "18:00" },
@@ -204,9 +193,7 @@ export const deliSettings = {
     6: { first: "11:00", last: "16:00" },
   } as Record<number, { first: string; last: string }>,
   // Extra hämtningsdagar under en period, t.ex. söndagar i december. Datum ÅÅÅÅ-MM-DD, båda inräknade.
-  seasonalPickupHours: [
-    { from: "2026-12-01", to: "2026-12-31", weekday: 0, first: "13:00", last: "16:00" },
-  ] as { from: string; to: string; weekday: number; first: string; last: string }[],
+  seasonalPickupHours: [] as { from: string; to: string; weekday: number; first: string; last: string }[],
   leadTimeHours: 1,
   slotMinutes: 30,
   daysAhead: 14,
@@ -215,7 +202,6 @@ export const deliSettings = {
 export const pickupHoursText = [
   { days: "Onsdag–fredag", hours: "11–18" },
   { days: "Lördag", hours: "11–16" },
-  { days: "Söndagar i december", hours: "13–16" },
 ];
 
 // Lådorna överst på Deli To-Go, i den ordning de visas.

@@ -1,4 +1,4 @@
-import { closedDates } from "@/content/site";
+import { closedDates, specialOpenings } from "@/content/site";
 import { deliSettings, featuredItems, pickupDayAllowed, type DeliItem } from "@/content/deli";
 
 // Allt räknas i svensk tid oavsett var servern eller besökaren befinner sig.
@@ -45,6 +45,30 @@ export function dayLabel(dateKey: string) {
   return `${name[0].toUpperCase()}${name.slice(1)} ${d} ${monthNames[m - 1]}`;
 }
 
+function specialPickupHours(key: string) {
+  const day = specialOpenings.find((d) => d.date === key);
+  return day && { first: fmtTime(minutes(day.open) + 60), last: fmtTime(minutes(day.close) - 60) };
+}
+
+// Kommande dagar som avviker från de vanliga hämtningstiderna, t.ex. "31 dec 11–14, 1 jan stängt". Tom när inga finns.
+export function deviatingDaysText(now: Date = new Date()) {
+  const today = nowKeyOf(now).slice(0, 10);
+  const p = stockholmParts(now);
+  const end = new Date(Date.UTC(p.y, p.m - 1, p.d + deliSettings.daysAhead)).toISOString().slice(0, 10);
+  const short = (t: string) => t.replace(/:00$/, "").replace(":", ".");
+  return [
+    ...specialOpenings.map((d) => {
+      const h = specialPickupHours(d.date)!;
+      return { date: d.date, text: `${short(h.first)}–${short(h.last)}` };
+    }),
+    ...closedDates.filter((c) => !specialOpenings.some((d) => d.date === c)).map((date) => ({ date, text: "stängt" })),
+  ]
+    .filter((d) => d.date >= today && d.date <= end)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((d) => `${Number(d.date.slice(8))} ${monthNames[Number(d.date.slice(5, 7)) - 1]} ${d.text}`)
+    .join(", ");
+}
+
 export function getPickupDays(now: Date = new Date()): PickupDay[] {
   const p = stockholmParts(now);
   const nowLocal = Date.UTC(p.y, p.m - 1, p.d, p.hh, p.mm);
@@ -56,10 +80,12 @@ export function getPickupDays(now: Date = new Date()): PickupDay[] {
     const wd = day.getUTCDay();
     const key = toKey(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate());
     const closed = closedDates.includes(key);
-    const regular = closed
+    // Avvikande öppettider: hämtning från en timme efter öppning till en timme före stängning.
+    const special = specialPickupHours(key);
+    const regular = special ?? (closed
       ? undefined
       : deliSettings.pickupHours[wd] ??
-      deliSettings.seasonalPickupHours.find((s) => s.weekday === wd && key >= s.from && key <= s.to);
+      deliSettings.seasonalPickupHours.find((s) => s.weekday === wd && key >= s.from && key <= s.to));
     // Dagar då butiken annars har stängt men en låda har en extra hämtningsdag (t.ex. Fredagslådan 21–22 dec).
     // Det gäller även dagar i closedDates.
     const extra = regular

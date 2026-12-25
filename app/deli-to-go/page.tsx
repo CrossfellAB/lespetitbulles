@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DeliOrder from "@/components/DeliOrder";
 import { deliSettings, featuredItems, fredagsladan, mellanladan, pickupHoursText, storaladan } from "@/content/deli";
 import { site } from "@/content/site";
-import { activeSitePause, closedNotes, closedVariantIds, getPickupDays } from "@/lib/pickup";
+import { activeSitePause, closedNotes, closedVariantIds, deviatingDaysText, getPickupDays } from "@/lib/pickup";
 import NewsletterBand from "@/components/NewsletterBand";
 import { getDeli } from "@/lib/store";
 
@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function DeliToGo({ searchParams }: { searchParams: Promise<{ avbruten?: string }> }) {
   const { avbruten } = await searchParams;
   const days = getPickupDays();
+  const deviating = deviatingDaysText();
   const { cheeses, extras } = await getDeli();
   // Under en paus för hela Deli To-Go stängs alla varor, även ostar och tillbehör från /admin.
   const pause = activeSitePause();
@@ -35,7 +36,7 @@ export default async function DeliToGo({ searchParams }: { searchParams: Promise
           </div>
         )}
         <div className="ticket-facts deli-facts">
-          <div><b>Hämta</b>{pickupHoursText.map((o) => `${o.days.toLowerCase()} ${o.hours}`).join(", ")}</div>
+          <div><b>Hämta</b>{pickupHoursText.map((o) => `${o.days.toLowerCase()} ${o.hours}`).join(", ")}{deviating && <><br />Avvikande: {deviating}</>}</div>
           <div><b>Redo</b>en timme efter beställning, Mellanlådan och Stora lådan tidigast dagen efter</div>
           <div><b>Betala</b>kort, Swish via Klarna, Apple &amp; Google Pay</div>
         </div>
