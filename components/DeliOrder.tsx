@@ -22,10 +22,15 @@ const STORAGE_KEY = "lpb-deli-cart";
 
 export default function DeliOrder({ featured, cheeses, extras, days: allDays, maxPerLine, closedIds = [], closedNotes = {}, cancelled }: Props) {
   const [cart, setCart] = useState<Cart>({});
-  // Vissa lådor (t.ex. Adventslådan) hämtas bara vissa dagar. Då gäller det hela beställningen.
+  // Vissa lådor hämtas bara vissa dagar eller måste beställas dagen innan. Då gäller det hela beställningen.
   const restriction = useMemo(() => {
     const items = restrictingItems(Object.keys(cart).filter((id) => (cart[id] ?? 0) > 0), featured);
     if (!items.length) return null;
+    const names = items.map((i) => i.name);
+    // Bara lådor med egna hämtningsdagar nämns i texten om vilka dagar som gäller.
+    const dayItems = items.filter((i) => i.pickupWeekdays || i.extraPickupDates || i.lastPickupDate || i.pickupPeriod);
+    const dayNames = dayItems.map((i) => i.name);
+    const dayBefore = items.filter((i) => i.orderDayBefore);
     const weekdayNames = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
     const monthNames = ["jan", "feb", "mars", "april", "maj", "juni", "juli", "aug", "sep", "okt", "nov", "dec"];
     const weekdays = items.reduce<number[] | null>(
@@ -41,7 +46,7 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
       (i) => i.pickupPeriod && allDays.some((d) => d.date >= i.pickupPeriod!.from && d.date <= i.pickupPeriod!.to),
     );
     if (weekdays === null && periodItem) {
-      return { items, names: items.map((i) => i.name), text: periodItem.pickupPeriod!.note };
+      return { items, names, dayNames, dayBefore, text: periodItem.pickupPeriod!.note };
     }
     const parts = (weekdays ?? []).map((d) => weekdayNames[d]);
     if (extraDays.length) {
@@ -49,7 +54,7 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
       const dates = nums.length > 1 ? `${nums.slice(0, -1).join(", ")} och ${nums[nums.length - 1]}` : nums[0];
       parts.push(`den ${dates} ${monthNames[Number(extraDays[extraDays.length - 1].date.slice(5, 7)) - 1]}`);
     }
-    return { items, names: items.map((i) => i.name), text: parts.join(" eller ") };
+    return { items, names, dayNames, dayBefore, text: parts.join(" eller ") };
   }, [featured, cart, allDays]);
   const days = useMemo(
     () => allDays.filter((d) => pickupDayAllowed(d, restriction?.items ?? [])),
@@ -58,7 +63,7 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
   const [date, setDate] = useState(days[0]?.date ?? "");
   const times = useMemo(() => days.find((d) => d.date === date)?.times ?? [], [days, date]);
   const [time, setTime] = useState(days[0]?.times[0] ?? "");
-  // Om vald dag inte längre går att välja (t.ex. när en Adventslåda läggs i korgen), hoppa till första möjliga dag.
+  // Om vald dag inte längre går att välja (t.ex. när en Mellanlåda läggs i korgen), hoppa till första möjliga dag.
   useEffect(() => {
     if (!days.some((d) => d.date === date)) {
       setDate(days[0]?.date ?? "");
@@ -183,14 +188,15 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
     <div className="deli-layout">
       <div className="deli-items">
         {featured.map((item) => (
-          <article className="deli-feature" id={item.slug} key={item.slug}>
+          <article className={item.imageWide ? "deli-feature deli-feature-wide" : "deli-feature"} id={item.slug} key={item.slug}>
             {item.image && (
-              <Image src={item.image} alt={item.imageAlt ?? ""} width={600} height={600} sizes="(max-width: 700px) 100vw, 280px" style={item.imagePosition ? { objectPosition: item.imagePosition } : undefined} />
+              <Image src={item.image} alt={item.imageAlt ?? ""} width={600} height={600} sizes={item.imageWide ? "(max-width: 1180px) 100vw, 740px" : "(max-width: 700px) 100vw, 280px"} style={item.imagePosition ? { objectPosition: item.imagePosition } : undefined} />
             )}
             <div className="deli-feature-body">
               <h2 className="h-l">{item.name}</h2>
               {item.lead && <p className="deli-lead">{item.lead}</p>}
               {body(item)}
+              {item.notice && <p><strong>{item.notice}</strong></p>}
               {item.imageNote && <p className="small image-note">{item.imageNote}</p>}
               {variantRows(item)}
             </div>
@@ -257,7 +263,12 @@ export default function DeliOrder({ featured, cheeses, extras, days: allDays, ma
           <form className="form" onSubmit={onSubmit}>
             {restriction?.text && (
               <p className="small" style={{ margin: 0 }}>
-                {restriction.names.join(" och ")} hämtas {restriction.text}, så hela beställningen hämtas då.
+                {restriction.dayNames.join(" och ")} hämtas {restriction.text}, så hela beställningen hämtas då.
+              </p>
+            )}
+            {!!restriction?.dayBefore.length && (
+              <p className="small" style={{ margin: 0 }}>
+                {restriction.dayBefore.map((i) => i.name).join(" och ")} måste beställas senast kl. {restriction.dayBefore[0].orderDayBefore!.replace(":", ".")} dagen innan upphämtning.
               </p>
             )}
             <div className="form-row">

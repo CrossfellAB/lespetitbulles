@@ -36,6 +36,14 @@ export const openingHoursText = [
 ];
 
 // Dagar då butiken är stängd trots ordinarie öppettider (helgdagar, semester), format "ÅÅÅÅ-MM-DD".
-export const closedDates: string[] = ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-06"];
+export const closedDates: string[] = ["2026-12-24", "2026-12-25", "2027-01-01"];
+
+// Dagar med andra öppettider än vanligt. De går före både ordinarie öppettider och closedDates.
+// Hämtningstiderna i Deli To-Go räknas ut härifrån: från en timme efter öppning till en timme före stängning.
+// Från 7 januari gäller ordinarie tider (ons–fre 10–19, lör 10–17). Josefin har bekräftat dem till och med 25 mars 2027.
+export const specialOpenings: { date: string; open: string; close: string }[] = [
+  { date: "2026-12-31", open: "10:00", close: "15:00" },
+  { date: "2027-01-06", open: "12:00", close: "16:00" },
+];
 
 // Fredagslådan, Ostpåsen, ostar och hämtningstider finns i content/deli.ts.
