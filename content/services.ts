@@ -79,9 +79,7 @@ export const services: Service[] = [
     eyebrow: "Cadeaux de Noël",
     title: "Julklappar",
     lead: "Du bestämmer summan, vi fixar julklapparna. Till personalen, kunderna eller någon du tycker om.",
-    theme: "jul",
-    notice: "Beställ i god tid före jul",
-    video: { slug: "julklappar", seconds: 21, caption: "Josefin visar årets julklappar" },
+    // Till nästa jul: theme: "jul", notice och video här visar julfältet på startsidan och Presenter igen.
     image: "/img/cellar.jpg",
     imageAlt: "Champagne, ost och druvor i en vinkällare",
     body: [
